@@ -1,0 +1,5499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101511">
+<title>Northstar AOT</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+    --background: #101511;
+    --panel: #19211b;
+    --panel-light: #202a23;
+    --olive: #667653;
+    --olive-light: #899873;
+    --amber: #c18b45;
+    --text: #e3e7df;
+    --muted: #899287;
+    --border: #303b31;
+    --green: #75a878;
+    --red: #bd6860;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #151c17;
+    border-right: 1px solid var(--border);
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    padding: 5px 12px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.brand-name {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.brand-subtitle {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 7px;
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 10px 12px;
+}
+
+.nav-button {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    text-align: left;
+    padding: 13px 12px;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.nav-button:hover {
+    background: var(--panel-light);
+    color: var(--text);
+}
+
+.nav-button.active {
+    background: #263126;
+    border-color: #45543e;
+    color: var(--text);
+    border-left: 3px solid var(--amber);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 18px 12px 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    height: 65px;
+    background: #151c17;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.topbar-title {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.system-indicator {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--green);
+}
+
+.system-indicator::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 8px;
+}
+
+.content {
+    padding: 30px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 25px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    margin: 0 0 8px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* GENERAL PANELS */
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.panel-title {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 17px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.panel-heading .panel-title {
+    margin: 0;
+}
+
+.accent {
+    color: var(--amber);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* OVERVIEW */
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.stat-value {
+    font-size: 24px;
+    margin-top: 12px;
+}
+
+.stat-description {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.overview-lower {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+}
+
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.department {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.department:hover {
+    border-color: var(--olive-light);
+    transform: translateY(-2px);
+}
+
+.department-name {
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.department-description {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.overview-connection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.overview-connection:last-child {
+    border-bottom: none;
+}
+
+.overview-connection span:last-child {
+    text-align: right;
+}
+
+/* TELEMETRY */
+
+.telemetry-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.8fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.map-panel {
+    min-width: 0;
+}
+
+.map-region-label {
+    color: var(--amber);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+#aircraft-map {
+    height: 420px;
+    width: 100%;
+    background: #18221c;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    z-index: 1;
+}
+
+.map-error {
+    display: none;
+    color: var(--amber);
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 12px;
+    margin-top: 10px;
+    background: #29251c;
+    border: 1px solid #51432b;
+    border-radius: 4px;
+}
+
+.map-error.visible {
+    display: block;
+}
+
+.leaflet-container {
+    background: #18221c;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.aircraft-marker-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.aircraft-marker {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #e68b32;
+    border: 3px solid #fff0d5;
+    box-shadow: 0 0 13px #e68b32;
+}
+
+.aircraft-label {
+    background: #19211b;
+    color: var(--text);
+    border: 1px solid var(--amber);
+    font-size: 10px;
+}
+
+.telemetry-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.aircraft-id {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.aircraft-type {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.reading {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.reading:last-child {
+    border-bottom: none;
+}
+
+.reading-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.reading-value {
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.reading-unit {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* CONNECTION PANEL */
+
+.connection-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.connection-panel .panel-heading {
+    margin-bottom: 20px;
+}
+
+.connection-status {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--amber);
+}
+
+.connection-status.connected {
+    color: var(--green);
+}
+
+.connection-status.paused {
+    color: var(--red);
+}
+
+.connection-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.connection-item {
+    background: var(--panel-light);
+    padding: 14px;
+    border-radius: 4px;
+    min-width: 0;
+}
+
+.connection-label {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    margin-bottom: 10px;
+}
+
+.connection-value {
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.connection-note {
+    border-top: 1px solid var(--border);
+    margin-top: 17px;
+    padding-top: 13px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.demo-notice {
+    color: var(--amber);
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+/* BUTTONS */
+
+.action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.action-button {
+    background: #29362a;
+    border: 1px solid #4b5c42;
+    color: var(--text);
+    padding: 10px 15px;
+    border-radius: 4px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.action-button:hover {
+    background: #354533;
+}
+
+.action-button.secondary {
+    background: var(--panel-light);
+    border-color: var(--border);
+}
+
+/* DEPARTMENT PAGES */
+
+.department-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.info-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 6px;
+}
+
+.info-card h3 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    margin: 0 0 12px;
+}
+
+.info-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* SYSTEM CONFIGURATION */
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.config-field {
+    margin-bottom: 16px;
+}
+
+.config-field label {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.config-field input {
+    width: 100%;
+    background: #111813;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px;
+    border-radius: 4px;
+    outline: none;
+}
+
+.config-field input:focus {
+    border-color: var(--olive-light);
+}
+
+.feedback {
+    color: var(--green);
+    font-size: 11px;
+    margin-top: 12px;
+    min-height: 16px;
+}
+
+/* FOOTER */
+
+.page-footer {
+    margin-top: 35px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .telemetry-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .connection-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .brand {
+        padding: 8px;
+        margin-bottom: 10px;
+    }
+
+    .nav-label,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+    }
+
+    .nav-button {
+        text-align: center;
+        padding: 10px 4px;
+        font-size: 10px;
+        margin: 0;
+    }
+
+    .content {
+        padding: 18px;
+    }
+
+    .topbar {
+        padding: 0 18px;
+    }
+
+    .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .overview-lower,
+    .department-cards,
+    .config-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .connection-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #aircraft-map {
+        height: 320px;
+    }
+}
+
+@media (max-width: 380px) {
+    .connection-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-name">NORTHSTAR</div>
+            <div class="brand-subtitle">AEROSPACE OPERATIONS TERMINAL</div>
+        </div>
+
+        <div class="nav-label">MAIN SYSTEM</div>
+
+        <nav>
+            <button class="nav-button active" data-page="home">Overview</button>
+            <button class="nav-button" data-page="aircraft">Aircraft Management</button>
+            <button class="nav-button" data-page="operations">Operations</button>
+            <button class="nav-button" data-page="telemetry">Telemetry</button>
+            <button class="nav-button" data-page="database">Database</button>
+            <button class="nav-button" data-page="system">System Administration</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            NORTHSTAR TECHNOLOGIES<br>
+            AOT VERSION 0.4<br>
+            INTERNAL SYSTEM
+        </div>
+    </aside>
+
+    <main class="main">
+                <header class="topbar">
+            <div class="topbar-title" id="topbar-title">SYSTEM OVERVIEW</div>
+            <div class="system-indicator">SYSTEM ONLINE</div>
+        </header>
+
+        <div class="content">
+
+            <!-- OVERVIEW -->
+
+            <section class="page active" id="home">
+                <div class="page-heading">
+                    <h1>System Overview</h1>
+                    <p>Northstar Aerospace Operations Terminal // Main Dashboard</p>
+                </div>
+
+                <div class="overview-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">REGISTERED AIRCRAFT</div>
+                        <div class="stat-value">01</div>
+                        <div class="stat-description">One demonstration aircraft profile</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">TELEMETRY FEED</div>
+                        <div class="stat-value accent" id="overview-feed">SIMULATED</div>
+                        <div class="stat-description">Local demonstration data only</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-label">ACTIVE REGION</div>
+                        <div class="stat-value" id="overview-region" style="font-size:18px;">Idaho Falls</div>
+                        <div class="stat-description">Configured map region</div>
+                    </div>
+                </div>
+
+                <div class="overview-lower">
+                    <div class="panel">
+                        <div class="panel-title">SYSTEM DEPARTMENTS</div>
+
+                        <div class="department-grid">
+                            <div class="department" data-open="aircraft">
+                                <div class="department-name">Aircraft Management</div>
+                                <div class="department-description">Aircraft profiles and registration</div>
+                            </div>
+
+                            <div class="department" data-open="operations">
+                                <div class="department-name">Operations</div>
+                                <div class="department-description">Operational information and planning</div>
+                            </div>
+
+                            <div class="department" data-open="telemetry">
+                                <div class="department-name">Telemetry</div>
+                                <div class="department-description">Position and simulated flight data</div>
+                            </div>
+
+                            <div class="department" data-open="database">
+                                <div class="department-name">Database</div>
+                                <div class="department-description">Stored system information</div>
+                            </div>
+
+                            <div class="department" data-open="system">
+                                <div class="department-name">System Administration</div>
+                                <div class="department-description">Configuration and system settings</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">CONNECTION SUMMARY</div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Feed status</span>
+                            <span id="overview-connection-state" class="accent">INITIALIZING</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Data source</span>
+                            <span id="overview-connection-source">LOCAL DEMO</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Last packet</span>
+                            <span id="overview-last-packet">WAITING</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Data freshness</span>
+                            <span id="overview-freshness">WAITING</span>
+                        </div>
+
+                        <div class="demo-notice">
+                            DEMONSTRATION MODE // NO AIRCRAFT HARDWARE CONNECTED
+                        </div>
+
+                        <div class="action-row">
+                            <button class="action-button" data-open="telemetry">OPEN TELEMETRY</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AIRCRAFT MANAGEMENT -->
+
+            <section class="page" id="aircraft">
+                <div class="page-heading">
+                    <h1>Aircraft Management</h1>
+                    <p>Aircraft profiles, registration, and identification</p>
+                </div>
+
+                <div class="department-cards">
+                    <div class="info-card">
+                        <h3>NS-TEST-01</h3>
+                        <p>Demonstration aircraft profile. This entry is currently used to display simulated telemetry data.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Aircraft Registry</h3>
+                        <p>Aircraft registration and profile management will be developed in a later interface stage.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- OPERATIONS -->
+
+            <section class="page" id="operations">
+                <div class="page-heading">
+                    <h1>Operations</h1>
+                    <p>Operational information and activity overview</p>
+                </div>
+
+                <div class="department-cards">
+                    <div class="info-card">
+                        <h3>Operations Overview</h3>
+                        <p>Operational records, activity summaries, and planning information.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Activity Records</h3>
+                        <p>Future location for recorded system activity and operational history.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELEMETRY -->
+
+            <section class="page" id="telemetry">
+                <div class="page-heading">
+                    <h1>Telemetry</h1>
+                    <p>Aircraft position monitoring and telemetry information</p>
+                </div>
+
+                <div class="telemetry-layout">
+
+                    <div class="panel map-panel">
+                        <div class="panel-heading">
+                            <div class="panel-title">LIVE AREA MAP</div>
+                            <div class="connection-status" id="map-feed-status">SIMULATED FEED</div>
+                        </div>
+
+                        <div class="map-region-label" id="map-region-label">
+                            DEMO REGION // IDAHO FALLS, IDAHO
+                        </div>
+
+                        <div id="aircraft-map"></div>
+
+                        <div id="map-error" class="map-error">
+                            MAP INFORMATION UNAVAILABLE. CHECK YOUR INTERNET CONNECTION OR MAP LIBRARY.
+                        </div>
+
+                        <div class="action-row">
+                            <button class="action-button" id="center-aircraft">CENTER AIRCRAFT</button>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-side">
+
+                        <div class="panel">
+                            <div class="panel-title">AIRCRAFT IDENTIFICATION</div>
+                            <div class="aircraft-id">NS-TEST-01</div>
+                            <div class="aircraft-type">DEMONSTRATION AIRCRAFT</div>
+
+                            <div class="reading">
+                                <div class="reading-label">ALTITUDE</div>
+                                <div class="reading-value">
+                                    <span id="altitude-value">1250</span>
+                                    <span class="reading-unit">FT</span>
+                                </div>
+                            </div>
+
+                            <div class="reading">
+                                <div class="reading-label">GROUND SPEED</div>
+                                <div class="reading-value">
+                                    <span id="speed-value">42</span>
+                                    <span class="reading-unit">KTS</span>
+                                </div>
+                            </div>
+
+                            <div class="reading">
+                                <div class="reading-label">BEARING</div>
+                                <div class="reading-value">
+                                    <span id="bearing-value">075</span>
+                                    <span class="reading-unit">DEG</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-title">TELEMETRY CONTROL</div>
+
+                            <div class="reading">
+                                <div class="reading-label">LAST UPDATE</div>
+                                <div class="reading-value" style="font-size:15px;" id="telemetry-timestamp">WAITING</div>
+                            </div>
+
+                            <div class="reading">
+                                <div class="reading-label">PACKETS RECEIVED</div>
+                                <div class="reading-value" style="font-size:20px;" id="packet-count">0</div>
+                            </div>
+
+                            <button class="action-button secondary" id="pause-telemetry">
+                                PAUSE SIMULATION
+                            </button>
+
+                            <div class="demo-notice">
+                                LOCAL SIMULATION ONLY. THIS IS NOT REAL AIRCRAFT TELEMETRY.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DEDICATED CONNECTION PANEL -->
+
+                <div class="connection-panel" id="connection-panel">
+
+                    <div class="panel-heading">
+                        <div class="panel-title">TELEMETRY CONNECTION STATUS</div>
+                        <div class="connection-status" id="connection-state">
+                            INITIALIZING
+                        </div>
+                    </div>
+
+                    <div class="connection-grid">
+
+                        <div class="connection-item">
+                            <div class="connection-label">CONNECTION STATE</div>
+                            <div class="connection-value" id="connection-state-value">INITIALIZING</div>
+                        </div>
+
+                        <div class="connection-item">
+                            <div class="connection-label">DATA SOURCE</div>
+                            <div class="connection-value" id="connection-source">LOCAL DEMO GENERATOR</div>
+                        </div>
+
+                        <div class="connection-item">
+                            <div class="connection-label">LAST RECEIVED PACKET</div>
+                            <div class="connection-value" id="last-packet">WAITING</div>
+                        </div>
+
+                        <div class="connection-item">
+                            <div class="connection-label">DATA FRESHNESS</div>
+                            <div class="connection-value" id="data-freshness">WAITING</div>
+                        </div>
+
+                    </div>
+
+                    <div class="connection-note">
+                        CONNECTION INFORMATION IS CURRENTLY GENERATED LOCALLY FOR INTERFACE TESTING.
+                        NO PHYSICAL AIRCRAFT, GPS RECEIVER, OR EXTERNAL TELEMETRY DEVICE IS CONNECTED.
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">TELEMETRY SYSTEM INFORMATION</div>
+                    <div class="overview-connection">
+                        <span class="muted">Aircraft identifier</span>
+                        <span>NS-TEST-01</span>
+                    </div>
+                    <div class="overview-connection">
+                        <span class="muted">Feed type</span>
+                        <span>LOCAL SIMULATION</span>
+                    </div>
+                    <div class="overview-connection">
+                        <span class="muted">Update interval</span>
+                        <span>1.5 SECONDS</span>
+                    </div>
+                    <div class="overview-connection">
+                        <span class="muted">Last interface update</span>
+                        <span id="telemetry-system-time">WAITING</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DATABASE -->
+
+            <section class="page" id="database">
+                <div class="page-heading">
+                    <h1>Database</h1>
+                    <p>Northstar information storage and records</p>
+                </div>
+
+                <div class="department-cards">
+                    <div class="info-card">
+                        <h3>System Records</h3>
+                        <p>Centralized storage for aircraft profiles, system configuration, and operational records.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Data Management</h3>
+                        <p>Database tools and record management will be developed in a later interface stage.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SYSTEM ADMINISTRATION -->
+
+            <section class="page" id="system">
+                <div class="page-heading">
+                    <h1>System Administration</h1>
+                    <p>System configuration and environment settings</p>
+                </div>
+
+                <div class="config-grid">
+
+                    <div class="panel">
+                        <div class="panel-title">MAP REGION CONFIGURATION</div>
+
+                        <div class="config-field">
+                            <label for="region-name">REGION NAME</label>
+                            <input id="region-name" type="text" placeholder="Region name">
+                        </div>
+
+                        <div class="config-field">
+                            <label for="region-latitude">LATITUDE</label>
+                            <input id="region-latitude" type="number" step="any">
+                        </div>
+
+                        <div class="config-field">
+                            <label for="region-longitude">LONGITUDE</label>
+                            <input id="region-longitude" type="number" step="any">
+                        </div>
+
+                        <div class="action-row">
+                            <button class="action-button" id="apply-region">APPLY CONFIGURATION</button>
+                            <button class="action-button secondary" id="reset-region">RESET DEFAULT</button>
+                        </div>
+
+                        <div class="feedback" id="config-feedback"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">SYSTEM INFORMATION</div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Application</span>
+                            <span>NORTHSTAR AOT</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Version</span>
+                            <span>0.4</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Interface mode</span>
+                            <span>WEB APPLICATION</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Telemetry mode</span>
+                            <span>SIMULATION</span>
+                        </div>
+
+                        <div class="overview-connection">
+                            <span class="muted">Storage</span>
+                            <span>LOCAL BROWSER STORAGE</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                <span>NORTHSTAR TECHNOLOGIES</span>
+                <span>AOT 0.4 // INTERNAL TERMINAL</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* ==========================================
+   NORTHSTAR AOT 0.4
+   INTERFACE AND TELEMETRY SYSTEM
+========================================== */
+
+const DEFAULT_REGION = {
+    name: "Idaho Falls, Idaho",
+    latitude: 43.4917,
+    longitude: -112.0339
+};
+
+const STORAGE_KEY = "northstar_aot_map_region";
+
+let mapRegion = { ...DEFAULT_REGION };
+
+let aircraftMap = null;
+let aircraftMarker = null;
+let mapTiles = null;
+
+let telemetryTimer = null;
+let freshnessTimer = null;
+
+let feedPaused = false;
+let demoStep = 0;
+let lastPacketAt = null;
+let packetCount = 0;
+
+let aircraftPosition = [
+    DEFAULT_REGION.latitude,
+    DEFAULT_REGION.longitude
+];
+
+let latestTelemetry = {
+    altitude: 1250,
+    speed: 42,
+    bearing: 75,
+    latitude: DEFAULT_REGION.latitude,
+    longitude: DEFAULT_REGION.longitude,
+    source: "LOCAL DEMO GENERATOR"
+};
+
+
+/* ==========================================
+   NAVIGATION
+========================================== */
+
+const pageTitles = {
+    home: "SYSTEM OVERVIEW",
+    aircraft: "AIRCRAFT MANAGEMENT",
+    operations: "OPERATIONS",
+    telemetry: "TELEMETRY MONITORING",
+    database: "DATABASE",
+    system: "SYSTEM ADMINISTRATION"
+};
+
+function openPage(pageId) {
+    const target = document.getElementById(pageId);
+
+    if (!target) return;
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    target.classList.add("active");
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageId
+        );
+    });
+
+    document.getElementById("topbar-title").textContent =
+        pageTitles[pageId] || "NORTHSTAR AOT";
+
+    if (pageId === "telemetry" && aircraftMap) {
+        setTimeout(() => {
+            aircraftMap.invalidateSize();
+            centerAircraft();
+        }, 150);
+    }
+}
+
+document.querySelectorAll(".nav-button").forEach(button => {
+    button.addEventListener("click", () => {
+        openPage(button.dataset.page);
+    });
+});
+
+document.querySelectorAll("[data-open]").forEach(element => {
+    element.addEventListener("click", () => {
+        openPage(element.dataset.open);
+    });
+});
+
+
+/* ==========================================
+   REGION CONFIGURATION
+========================================== */
+
+function loadRegion() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return;
+
+        const parsed = JSON.parse(saved);
+
+        if (
+            typeof parsed.name === "string" &&
+            parsed.name.trim() &&
+            Number.isFinite(Number(parsed.latitude)) &&
+            Number.isFinite(Number(parsed.longitude)) &&
+            Number(parsed.latitude) >= -90 &&
+            Number(parsed.latitude) <= 90 &&
+            Number(parsed.longitude) >= -180 &&
+            Number(parsed.longitude) <= 180
+        ) {
+            mapRegion = {
+                name: parsed.name.trim(),
+                latitude: Number(parsed.latitude),
+                longitude: Number(parsed.longitude)
+            };
+        }
+    } catch (error) {
+        console.warn("Could not load saved map region.", error);
+    }
+}
+
+function saveRegion() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mapRegion));
+    } catch (error) {
+        console.warn("Could not save map region.", error);
+    }
+}
+
+function updateRegionLabels() {
+    const mapLabel = document.getElementById("map-region-label");
+    const overviewLabel = document.getElementById("overview-region");
+
+    if (mapLabel) {
+        mapLabel.textContent =
+            "DEMO REGION // " + mapRegion.name.toUpperCase();
+    }
+        if (overviewLabel) {
+        overviewLabel.textContent = mapRegion.name;
+    }
+}
+
+function populateRegionInputs() {
+    document.getElementById("region-name").value = mapRegion.name;
+    document.getElementById("region-latitude").value = mapRegion.latitude;
+    document.getElementById("region-longitude").value = mapRegion.longitude;
+}
+
+function applyRegion() {
+    const name = document.getElementById("region-name").value.trim();
+    const latitude = Number(document.getElementById("region-latitude").value);
+    const longitude = Number(document.getElementById("region-longitude").value);
+    const feedback = document.getElementById("config-feedback");
+
+    if (!name) {
+        feedback.textContent = "Please enter a region name.";
+        return;
+    }
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        feedback.textContent = "Invalid coordinates. Check latitude and longitude.";
+        return;
+    }
+
+    mapRegion = {
+        name,
+        latitude,
+        longitude
+    };
+
+    saveRegion();
+    updateRegionLabels();
+
+    aircraftPosition = [latitude, longitude];
+    demoStep = 0;
+
+    if (aircraftMap) {
+        aircraftMap.setView(aircraftPosition, 12);
+    }
+
+    if (aircraftMarker) {
+        aircraftMarker.setLatLng(aircraftPosition);
+    }
+
+    if (!feedPaused) {
+        generateDemoPacket();
+    } else {
+        updateTelemetryDisplay();
+    }
+
+    feedback.textContent = "Region configuration updated.";
+}
+
+function resetRegion() {
+    mapRegion = { ...DEFAULT_REGION };
+
+    saveRegion();
+    populateRegionInputs();
+    updateRegionLabels();
+
+    aircraftPosition = [
+        DEFAULT_REGION.latitude,
+        DEFAULT_REGION.longitude
+    ];
+
+    demoStep = 0;
+
+    if (aircraftMap) {
+        aircraftMap.setView(aircraftPosition, 12);
+    }
+
+    if (aircraftMarker) {
+        aircraftMarker.setLatLng(aircraftPosition);
+    }
+
+    if (!feedPaused) {
+        generateDemoPacket();
+    } else {
+        updateTelemetryDisplay();
+    }
+
+    document.getElementById("config-feedback").textContent =
+        "Default region restored.";
+}
+
+document.getElementById("apply-region").addEventListener("click", applyRegion);
+document.getElementById("reset-region").addEventListener("click", resetRegion);
+
+
+/* ==========================================
+   MAP INITIALIZATION
+========================================== */
+
+function showMapError(message) {
+    const errorElement = document.getElementById("map-error");
+
+    if (!errorElement) return;
+
+    errorElement.textContent = message;
+    errorElement.classList.add("visible");
+}
+
+function initializeMap() {
+    if (typeof L === "undefined") {
+        showMapError(
+            "MAP LIBRARY UNAVAILABLE. CHECK YOUR INTERNET CONNECTION."
+        );
+        return;
+    }
+
+    try {
+        aircraftMap = L.map("aircraft-map", {
+            zoomControl: true
+        }).setView(
+            [mapRegion.latitude, mapRegion.longitude],
+            12
+        );
+
+        mapTiles = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri"
+    }
+);
+
+        mapTiles.addTo(aircraftMap);
+
+        mapTiles.on("tileerror", () => {
+            showMapError(
+                "MAP TILES COULD NOT BE LOADED. CHECK YOUR INTERNET CONNECTION."
+            );
+        });
+
+        const aircraftIcon = L.divIcon({
+            className: "aircraft-marker-wrapper",
+            html: '<div class="aircraft-marker"></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11]
+        });
+
+        aircraftMarker = L.marker(aircraftPosition, {
+            icon: aircraftIcon
+        }).addTo(aircraftMap);
+
+        aircraftMarker.bindTooltip("NS-TEST-01", {
+            permanent: true,
+            direction: "top",
+            className: "aircraft-label"
+        });
+
+        document.getElementById("map-error").classList.remove("visible");
+
+    } catch (error) {
+        console.error("Map initialization failed:", error);
+
+        showMapError(
+            "MAP INITIALIZATION FAILED. OTHER AOT FUNCTIONS WILL REMAIN AVAILABLE."
+        );
+    }
+}
+
+function centerAircraft() {
+    if (!aircraftMap) return;
+
+    aircraftMap.setView(
+        aircraftPosition,
+        Math.max(aircraftMap.getZoom(), 12)
+    );
+}
+
+document.getElementById("center-aircraft").addEventListener(
+    "click",
+    centerAircraft
+);
+
+
+/* ==========================================
+   TELEMETRY PROCESSING
+========================================== */
+
+function receiveTelemetry(packet) {
+    if (
+        !packet ||
+        !Number.isFinite(packet.altitude) ||
+        !Number.isFinite(packet.speed) ||
+        !Number.isFinite(packet.bearing) ||
+        !Number.isFinite(packet.latitude) ||
+        !Number.isFinite(packet.longitude) ||
+        packet.altitude < 0 ||
+        packet.speed < 0 ||
+        packet.latitude < -90 ||
+        packet.latitude > 90 ||
+        packet.longitude < -180 ||
+        packet.longitude > 180
+    ) {
+        console.warn("Invalid telemetry packet rejected.");
+        return;
+    }
+
+    latestTelemetry = {
+        altitude: packet.altitude,
+        speed: packet.speed,
+        bearing: ((packet.bearing % 360) + 360) % 360,
+        latitude: packet.latitude,
+        longitude: packet.longitude,
+        source: packet.source || "LOCAL DEMO GENERATOR"
+    };
+
+    aircraftPosition = [
+        packet.latitude,
+        packet.longitude
+    ];
+
+    lastPacketAt = Date.now();
+    packetCount++;
+
+    updateTelemetryDisplay();
+    updateConnectionDisplay();
+}
+
+function updateTelemetryDisplay() {
+    document.getElementById("altitude-value").textContent =
+        Math.round(latestTelemetry.altitude).toLocaleString();
+
+    document.getElementById("speed-value").textContent =
+        latestTelemetry.speed.toFixed(1);
+
+    document.getElementById("bearing-value").textContent =
+        String(Math.round(latestTelemetry.bearing)).padStart(3, "0");
+
+    document.getElementById("packet-count").textContent =
+        packetCount.toLocaleString();
+
+    const timestamp = lastPacketAt
+        ? new Date(lastPacketAt).toLocaleTimeString()
+        : "WAITING";
+
+    document.getElementById("telemetry-timestamp").textContent = timestamp;
+    document.getElementById("telemetry-system-time").textContent =
+        new Date().toLocaleTimeString();
+
+    if (aircraftMarker) {
+        aircraftMarker.setLatLng(aircraftPosition);
+    }
+}
+
+
+/* ==========================================
+   CONNECTION STATUS DISPLAY
+========================================== */
+
+function updateConnectionDisplay() {
+    const state = feedPaused ? "SIMULATION PAUSED" : "SIMULATED FEED ACTIVE";
+
+    const stateElement = document.getElementById("connection-state");
+    const stateValue = document.getElementById("connection-state-value");
+    const mapStatus = document.getElementById("map-feed-status");
+
+    stateElement.textContent = state;
+    stateValue.textContent = state;
+    mapStatus.textContent = feedPaused ? "PAUSED" : "SIMULATED FEED";
+
+    stateElement.classList.toggle("connected", !feedPaused);
+    stateElement.classList.toggle("paused", feedPaused);
+
+    const source = "LOCAL DEMO GENERATOR";
+
+    document.getElementById("connection-source").textContent = source;
+    document.getElementById("overview-connection-source").textContent = source;
+
+    document.getElementById("overview-connection-state").textContent =
+        feedPaused ? "PAUSED" : "SIMULATED";
+
+    document.getElementById("overview-feed").textContent =
+        feedPaused ? "PAUSED" : "SIMULATED";
+
+    const packetTime = lastPacketAt
+        ? new Date(lastPacketAt).toLocaleTimeString()
+        : "WAITING";
+
+    document.getElementById("last-packet").textContent = packetTime;
+    document.getElementById("overview-last-packet").textContent = packetTime;
+
+    updateFreshnessClock();
+}
+
+function updateFreshnessClock() {
+    let freshness = "WAITING";
+
+    if (feedPaused) {
+        freshness = "PAUSED";
+    } else if (lastPacketAt) {
+        const age = Math.floor((Date.now() - lastPacketAt) / 1000);
+
+        if (age < 3) {
+            freshness = "CURRENT";
+        } else if (age < 8) {
+            freshness = "DELAYED";
+        } else {
+            freshness = "STALE";
+        }
+    }
+
+    document.getElementById("data-freshness").textContent = freshness;
+    document.getElementById("overview-freshness").textContent = freshness;
+}
+
+
+/* ==========================================
+   LOCAL DEMONSTRATION FEED
+========================================== */
+
+function generateDemoPacket() {
+    if (feedPaused) return;
+
+    demoStep += 1;
+
+    const latitudeOffset = Math.sin(demoStep / 10) * 0.008;
+    const longitudeOffset = Math.cos(demoStep / 10) * 0.008;
+
+    const packet = {
+        altitude: 1250 + Math.sin(demoStep / 5) * 120,
+        speed: 42 + Math.cos(demoStep / 7) * 5,
+        bearing: (75 + demoStep * 2) % 360,
+        latitude: mapRegion.latitude + latitudeOffset,
+        longitude: mapRegion.longitude + longitudeOffset,
+        source: "LOCAL DEMO GENERATOR"
+    };
+
+    receiveTelemetry(packet);
+}
+
+function startTelemetryFeed() {
+    if (telemetryTimer) {
+        clearInterval(telemetryTimer);
+    }
+
+    if (freshnessTimer) {
+        clearInterval(freshnessTimer);
+    }
+
+    generateDemoPacket();
+
+    telemetryTimer = setInterval(() => {
+        if (!feedPaused) {
+            generateDemoPacket();
+        }
+    }, 1500);
+
+    freshnessTimer = setInterval(() => {
+        updateFreshnessClock();
+    }, 1000);
+}
+
+
+/* ==========================================
+   PAUSE / RESUME
+========================================== */
+
+function toggleTelemetry() {
+    feedPaused = !feedPaused;
+
+    const button = document.getElementById("pause-telemetry");
+
+    if (feedPaused) {
+        button.textContent = "RESUME SIMULATION";
+    } else {
+        button.textContent = "PAUSE SIMULATION";
+        generateDemoPacket();
+    }
+
+    updateConnectionDisplay();
+}
+
+document.getElementById("pause-telemetry").addEventListener(
+    "click",
+    toggleTelemetry
+);
+
+
+/* ==========================================
+   STARTUP
+========================================== */
+
+function initializeAOT() {
+    loadRegion();
+
+    populateRegionInputs();
+    updateRegionLabels();
+
+    initializeMap();
+
+    updateTelemetryDisplay();
+    updateConnectionDisplay();
+
+    startTelemetryFeed();
+
+    console.log("Northstar AOT 0.4 initialized.");
+}
+
+initializeAOT();
+
+</script>
+
+<style>
+/* ==========================================
+   NORTHSTAR AOT — AIRCRAFT MANAGEMENT
+========================================== */
+
+.aircraft-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.aircraft-toolbar-info {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.aircraft-add-button {
+    background: #29362a;
+    border: 1px solid var(--amber);
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    border-radius: 5px;
+    font-size: 23px;
+}
+
+.aircraft-add-button:hover {
+    background: #3a4937;
+}
+
+.aircraft-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.aircraft-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: 0.2s;
+}
+
+.aircraft-card:hover {
+    border-color: var(--olive-light);
+    transform: translateY(-2px);
+}
+
+.aircraft-card-main {
+    cursor: pointer;
+}
+
+.aircraft-card-name {
+    padding: 15px 15px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.aircraft-card-image {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    display: block;
+    background: #111813;
+}
+
+.aircraft-image-placeholder {
+    height: 145px;
+    background: #111813;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.aircraft-card-details {
+    padding: 14px;
+}
+
+.aircraft-small-label {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.aircraft-status {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 3px;
+    font-size: 9px;
+    letter-spacing: 0.7px;
+}
+
+.aircraft-status.operational {
+    color: #9acb9d;
+    background: #203527;
+    border: 1px solid #426d49;
+}
+
+.aircraft-status.production {
+    color: #e4b66d;
+    background: #382e1e;
+    border: 1px solid #72552e;
+}
+
+.aircraft-status.inoperable {
+    color: #e49a92;
+    background: #382321;
+    border: 1px solid #75433e;
+}
+
+.aircraft-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+}
+
+.aircraft-open-label {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.aircraft-delete-button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
+.aircraft-delete-button:hover {
+    color: #e49a92;
+    border-color: var(--red);
+}
+
+.aircraft-empty {
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.aircraft-profile {
+    display: none;
+}
+
+.aircraft-profile.active {
+    display: block;
+}
+
+.aircraft-inventory.hidden {
+    display: none;
+}
+
+.aircraft-back-button {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 13px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin-bottom: 20px;
+}
+
+.aircraft-profile-image {
+    width: 100%;
+    max-height: 330px;
+    object-fit: contain;
+    background: #111813;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+.aircraft-profile-image-placeholder {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111813;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    margin-bottom: 15px;
+    font-size: 11px;
+}
+
+.aircraft-profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+    gap: 16px;
+}
+
+.aircraft-field {
+    margin-bottom: 16px;
+}
+
+.aircraft-field label {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.aircraft-field input,
+.aircraft-field select,
+.aircraft-field textarea {
+    width: 100%;
+    background: #111813;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px;
+    border-radius: 4px;
+    outline: none;
+    font: inherit;
+    font-size: 12px;
+}
+
+.aircraft-field input:focus,
+.aircraft-field select:focus,
+.aircraft-field textarea:focus {
+    border-color: var(--olive-light);
+}
+
+.aircraft-field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.aircraft-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+}
+
+.aircraft-storage-status {
+    color: var(--green);
+    font-size: 10px;
+    min-height: 15px;
+    margin-top: 12px;
+}
+
+.aircraft-file-input {
+    display: none;
+}
+
+.aircraft-upload-button {
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.aircraft-profile-heading {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+}
+
+.aircraft-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.aircraft-confirm-box {
+    width: 100%;
+    max-width: 380px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px;
+}
+
+.aircraft-confirm-box h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-top: 0;
+}
+
+.aircraft-confirm-box p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .aircraft-profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .aircraft-spec-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+/* ==========================================
+   NORTHSTAR AOT
+   AIRCRAFT MANAGEMENT SYSTEM
+   IndexedDB persistent storage
+========================================== */
+
+(function () {
+    "use strict";
+
+    const DB_NAME = "NorthstarAOTAircraft";
+    const DB_VERSION = 1;
+    const STORE_NAME = "aircraft";
+
+    let database = null;
+    let aircraftRecords = [];
+    let activeAircraftId = null;
+    let activeImageURL = null;
+
+    const aircraftSection = document.getElementById("aircraft");
+
+    if (!aircraftSection) {
+        console.error("Aircraft Management page not found.");
+        return;
+    }
+
+    /* DATABASE */
+
+    function openAircraftDatabase() {
+        return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+                reject(new Error("IndexedDB is unavailable."));
+                return;
+            }
+
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+            request.onupgradeneeded = function (event) {
+                const db = event.target.result;
+
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, {
+                        keyPath: "id"
+                    });
+                }
+            };
+
+            request.onsuccess = function () {
+                database = request.result;
+
+                database.onversionchange = function () {
+                    database.close();
+                };
+
+                resolve(database);
+            };
+
+            request.onerror = function () {
+                reject(request.error);
+            };
+        });
+    }
+
+    function getAllAircraft() {
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readonly"
+            );
+
+            const request = transaction
+                .objectStore(STORE_NAME)
+                .getAll();
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function saveAircraft(record) {
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            transaction.objectStore(STORE_NAME).put(record);
+
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    function deleteAircraftRecord(id) {
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            transaction.objectStore(STORE_NAME).delete(id);
+
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    /* UTILITIES */
+
+    function createId() {
+        return "aircraft-" +
+            Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2, 9);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function getStatusLabel(status) {
+        const labels = {
+            operational: "OPERATIONAL",
+            production: "IN PRODUCTION",
+            inoperable: "INOPERABLE"
+        };
+
+        return labels[status] || "IN PRODUCTION";
+    }
+
+    function getStatusClass(status) {
+        return status === "operational"
+            ? "operational"
+            : status === "inoperable"
+                ? "inoperable"
+                : "production";
+    }
+
+    function newAircraftRecord() {
+        return {
+            id: createId(),
+            name: "New Aircraft",
+            designation: "",
+            status: "production",
+            image: null,
+
+            specs: {
+                wingspan: "",
+                length: "",
+                height: "",
+                material: "",
+                propulsion: "",
+                motor: "",
+                propeller: "",
+                esc: "",
+                batteryChemistry: "",
+                batteryVoltage: "",
+                batteryCapacity: "",
+                batteryConfiguration: "",
+                emptyWeight: "",
+                takeoffWeight: "",
+                flightDuration: "",
+                maximumSpeed: ""
+            },
+
+            notes: "",
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        };
+    }
+
+    function getAircraft(id) {
+        return aircraftRecords.find(record => record.id === id);
+    }
+
+    function updateStorageStatus(message) {
+        const element = document.getElementById(
+            "aircraft-storage-status"
+        );
+
+        if (element) element.textContent = message;
+    }
+
+    /* INVENTORY INTERFACE */
+
+    function buildAircraftInterface() {
+        aircraftSection.innerHTML = `
+            <div class="page-heading">
+                <h1>Aircraft Management</h1>
+                <p>Aircraft inventory, identification, and technical reference</p>
+            </div>
+                        <div class="aircraft-inventory" id="aircraft-inventory">
+
+                <div class="aircraft-toolbar">
+                    <div>
+                        <div class="panel-title" style="margin-bottom:6px;">
+                            REGISTERED AIRCRAFT
+                        </div>
+
+                        <div class="aircraft-toolbar-info"
+                             id="aircraft-count">
+                            0 AIRCRAFT REGISTERED
+                        </div>
+                    </div>
+
+                    <button class="aircraft-add-button"
+                            id="aircraft-add"
+                            title="Add aircraft"
+                            aria-label="Add aircraft">
+                        +
+                    </button>
+                </div>
+
+                <div class="aircraft-grid" id="aircraft-grid"></div>
+
+            </div>
+
+            <div class="aircraft-profile" id="aircraft-profile">
+
+                <button class="aircraft-back-button"
+                        id="aircraft-back">
+                    ← BACK TO AIRCRAFT INVENTORY
+                </button>
+
+                <div class="page-heading">
+                    <h1 id="profile-page-title">Aircraft Profile</h1>
+                    <p>Aircraft identification and technical information</p>
+                </div>
+
+                <div class="aircraft-profile-layout">
+
+                    <div class="panel">
+
+                        <div class="panel-title">
+                            AIRCRAFT IDENTIFICATION
+                        </div>
+
+                        <div id="aircraft-image-container"></div>
+
+                        <button class="action-button aircraft-upload-button"
+                                id="aircraft-upload">
+                            UPLOAD / REPLACE AIRCRAFT IMAGE
+                        </button>
+
+                        <input type="file"
+                               accept="image/*"
+                               class="aircraft-file-input"
+                               id="aircraft-image-input">
+
+                        <div class="aircraft-field">
+                            <label for="aircraft-name">
+                                AIRCRAFT NAME
+                            </label>
+
+                            <input id="aircraft-name"
+                                   type="text"
+                                   maxlength="100"
+                                   placeholder="Aircraft name">
+                        </div>
+
+                        <div class="aircraft-field">
+                            <label for="aircraft-designation">
+                                DESIGNATION / MODEL IDENTIFIER
+                            </label>
+
+                            <input id="aircraft-designation"
+                                   type="text"
+                                   maxlength="100"
+                                   placeholder="Optional designation">
+                        </div>
+
+                        <div class="aircraft-field">
+                            <label for="aircraft-status">
+                                COMPLETION STATUS
+                            </label>
+
+                            <select id="aircraft-status">
+                                <option value="operational">
+                                    Operational
+                                </option>
+
+                                <option value="production">
+                                    In Production
+                                </option>
+
+                                <option value="inoperable">
+                                    Inoperable
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <div class="panel-title">
+                            TECHNICAL SPECIFICATIONS
+                        </div>
+
+                        <div class="aircraft-spec-grid">
+
+                            <div class="aircraft-field">
+                                <label for="spec-wingspan">
+                                    WINGSPAN
+                                </label>
+                                <input id="spec-wingspan" placeholder="e.g. 1200 mm">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-length">
+                                    LENGTH
+                                </label>
+                                <input id="spec-length" placeholder="e.g. 950 mm">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-height">
+                                    HEIGHT
+                                </label>
+                                <input id="spec-height" placeholder="e.g. 250 mm">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-material">
+                                    AIRFRAME MATERIAL
+                                </label>
+                                <input id="spec-material" placeholder="Material">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-propulsion">
+                                    PROPULSION TYPE
+                                </label>
+                                <input id="spec-propulsion" placeholder="e.g. Electric">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-motor">
+                                    MOTOR
+                                </label>
+                                <input id="spec-motor" placeholder="Motor information">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-propeller">
+                                    PROPELLER
+                                </label>
+                                <input id="spec-propeller" placeholder="Propeller information">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-esc">
+                                    ESC
+                                </label>
+                                <input id="spec-esc" placeholder="ESC information">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-batteryChemistry">
+                                    BATTERY CHEMISTRY
+                                </label>
+                                <input id="spec-batteryChemistry" placeholder="Battery type">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-batteryVoltage">
+                                    BATTERY VOLTAGE
+                                </label>
+                                <input id="spec-batteryVoltage" placeholder="Voltage">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-batteryCapacity">
+                                    BATTERY CAPACITY
+                                </label>
+                                <input id="spec-batteryCapacity" placeholder="Capacity">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-batteryConfiguration">
+                                    BATTERY CONFIGURATION
+                                </label>
+                                <input id="spec-batteryConfiguration" placeholder="Configuration">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-emptyWeight">
+                                    EMPTY WEIGHT
+                                </label>
+                                <input id="spec-emptyWeight" placeholder="Weight">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-takeoffWeight">
+                                    TAKEOFF WEIGHT
+                                </label>
+                                <input id="spec-takeoffWeight" placeholder="Weight">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-flightDuration">
+                                    ESTIMATED FLIGHT DURATION
+                                </label>
+                                <input id="spec-flightDuration" placeholder="Duration">
+                            </div>
+
+                            <div class="aircraft-field">
+                                <label for="spec-maximumSpeed">
+                                    MAXIMUM RECORDED SPEED
+                                </label>
+                                <input id="spec-maximumSpeed" placeholder="Speed">
+                            </div>
+
+                        </div>
+
+                        <div class="aircraft-storage-status"
+                             id="aircraft-storage-status">
+                            Changes save automatically.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel" style="margin-top:16px;">
+
+                    <div class="panel-title">
+                        AIRCRAFT NOTES
+                    </div>
+
+                    <div class="aircraft-field">
+                        <label for="aircraft-notes">
+                            NOTES AND OBSERVATIONS
+                        </label>
+
+                        <textarea id="aircraft-notes"
+                                  placeholder="Enter aircraft notes, equipment compatibility, reminders, and observations..."></textarea>
+                    </div>
+
+                    <div class="aircraft-storage-status"
+                         id="aircraft-notes-status">
+                        Changes save automatically.
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+
+        document.getElementById("aircraft-add")
+            .addEventListener("click", addAircraft);
+
+        document.getElementById("aircraft-back")
+            .addEventListener("click", showInventory);
+
+        document.getElementById("aircraft-upload")
+            .addEventListener("click", () => {
+                document.getElementById("aircraft-image-input").click();
+            });
+
+        document.getElementById("aircraft-image-input")
+            .addEventListener("change", handleImageUpload);
+
+        bindProfileInputs();
+    }
+
+    function renderInventory() {
+        const grid = document.getElementById("aircraft-grid");
+        const count = document.getElementById("aircraft-count");
+
+        if (!grid || !count) return;
+
+        count.textContent =
+            aircraftRecords.length + " AIRCRAFT REGISTERED";
+
+        grid.innerHTML = "";
+
+        if (aircraftRecords.length === 0) {
+            grid.innerHTML = `
+                <div class="aircraft-empty" style="grid-column:1/-1;">
+                    <div style="font-size:25px;margin-bottom:10px;">+</div>
+                    NO AIRCRAFT REGISTERED
+                    <br>
+                    Use the + button above to register your first aircraft.
+                </div>
+            `;
+
+            return;
+        }
+
+        aircraftRecords.forEach(record => {
+            const card = document.createElement("div");
+            card.className = "aircraft-card";
+
+            const main = document.createElement("div");
+            main.className = "aircraft-card-main";
+
+            const name = document.createElement("div");
+            name.className = "aircraft-card-name";
+            name.textContent = record.name || "Unnamed Aircraft";
+
+            main.appendChild(name);
+
+            if (record.image) {
+                const image = document.createElement("img");
+                image.className = "aircraft-card-image";
+                image.alt = record.name || "Aircraft photograph";
+                image.src = URL.createObjectURL(record.image);
+
+                main.appendChild(image);
+            } else {
+                const placeholder = document.createElement("div");
+                placeholder.className = "aircraft-image-placeholder";
+                placeholder.textContent = "NO AIRCRAFT IMAGE";
+                main.appendChild(placeholder);
+            }
+
+            const details = document.createElement("div");
+            details.className = "aircraft-card-details";
+
+            const label = document.createElement("div");
+            label.className = "aircraft-small-label";
+            label.textContent = "COMPLETION STATUS";
+
+            const status = document.createElement("span");
+            status.className =
+                "aircraft-status " + getStatusClass(record.status);
+
+            status.textContent = getStatusLabel(record.status);
+
+            details.appendChild(label);
+            details.appendChild(status);
+
+            const footer = document.createElement("div");
+            footer.className = "aircraft-card-footer";
+
+            const openLabel = document.createElement("span");
+            openLabel.className = "aircraft-open-label";
+            openLabel.textContent = "OPEN PROFILE →";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "aircraft-delete-button";
+            deleteButton.textContent = "DELETE";
+            deleteButton.title = "Delete this aircraft";
+
+            deleteButton.addEventListener("click", event => {
+                event.stopPropagation();
+                confirmAircraftDeletion(record.id);
+            });
+
+            footer.appendChild(openLabel);
+            footer.appendChild(deleteButton);
+
+            main.addEventListener("click", () => {
+                openAircraftProfile(record.id);
+            });
+
+            card.appendChild(main);
+            card.appendChild(details);
+            card.appendChild(footer);
+
+            grid.appendChild(card);
+        });
+    }
+
+    /* ADD AND DELETE */
+
+    async function addAircraft() {
+        const record = newAircraftRecord();
+
+        try {
+            await saveAircraft(record);
+
+            aircraftRecords.push(record);
+
+            renderInventory();
+            openAircraftProfile(record.id);
+
+        } catch (error) {
+            console.error("Aircraft creation failed:", error);
+            alert("Could not save the new aircraft. Check browser storage.");
+        }
+    }
+
+    function confirmAircraftDeletion(id) {
+        const record = getAircraft(id);
+
+        if (!record) return;
+
+        const overlay = document.createElement("div");
+        overlay.className = "aircraft-confirm-overlay";
+
+        const box = document.createElement("div");
+        box.className = "aircraft-confirm-box";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "DELETE AIRCRAFT";
+
+        const message = document.createElement("p");
+        message.textContent =
+            'Are you sure you want to permanently delete "' +
+            record.name + '" and its saved information?';
+
+        const actions = document.createElement("div");
+        actions.className = "action-row";
+
+        const cancel = document.createElement("button");
+        cancel.className = "action-button secondary";
+        cancel.textContent = "CANCEL";
+
+        const confirm = document.createElement("button");
+        confirm.className = "action-button";
+        confirm.style.borderColor = "var(--red)";
+        confirm.textContent = "DELETE AIRCRAFT";
+
+        cancel.addEventListener("click", () => overlay.remove());
+
+        confirm.addEventListener("click", async () => {
+            confirm.disabled = true;
+
+            try {
+                await deleteAircraftRecord(id);
+
+                aircraftRecords = aircraftRecords.filter(
+                    item => item.id !== id
+                );
+
+                overlay.remove();
+
+                if (activeAircraftId === id) {
+                    activeAircraftId = null;
+                    showInventory();
+                } else {
+                    renderInventory();
+                }
+
+            } catch (error) {
+                console.error("Aircraft deletion failed:", error);
+                alert("Aircraft could not be deleted.");
+                confirm.disabled = false;
+            }
+        });
+
+        actions.appendChild(cancel);
+        actions.appendChild(confirm);
+
+        box.appendChild(heading);
+        box.appendChild(message);
+        box.appendChild(actions);
+
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+    }
+
+    /* AIRCRAFT PROFILE */
+
+    function openAircraftProfile(id) {
+        const record = getAircraft(id);
+
+        if (!record) return;
+
+        activeAircraftId = id;
+
+        document.getElementById("aircraft-inventory")
+            .classList.add("hidden");
+
+        document.getElementById("aircraft-profile")
+            .classList.add("active");
+
+        document.getElementById("aircraft-name").value =
+            record.name || "";
+
+        document.getElementById("aircraft-designation").value =
+            record.designation || "";
+
+        document.getElementById("aircraft-status").value =
+            record.status || "production";
+
+        document.getElementById("aircraft-notes").value =
+            record.notes || "";
+
+        const specs = record.specs || {};
+
+        Object.keys(specs).forEach(key => {
+            const input = document.getElementById("spec-" + key);
+
+            if (input) input.value = specs[key] || "";
+        });
+
+        document.getElementById("profile-page-title").textContent =
+            record.name || "Aircraft Profile";
+
+        renderProfileImage(record);
+
+        updateStorageStatus("Changes save automatically.");
+
+        document.getElementById("aircraft-name").focus({
+            preventScroll: true
+        });
+    }
+
+    function renderProfileImage(record) {
+        const container = document.getElementById(
+            "aircraft-image-container"
+        );
+
+        container.innerHTML = "";
+
+        if (activeImageURL) {
+            URL.revokeObjectURL(activeImageURL);
+            activeImageURL = null;
+        }
+
+        if (record.image) {
+            activeImageURL = URL.createObjectURL(record.image);
+
+            const image = document.createElement("img");
+            image.className = "aircraft-profile-image";
+            image.src = activeImageURL;
+            image.alt = record.name || "Aircraft photograph";
+
+            container.appendChild(image);
+
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.className =
+                "aircraft-profile-image-placeholder";
+
+            placeholder.textContent = "NO AIRCRAFT IMAGE UPLOADED";
+
+            container.appendChild(placeholder);
+        }
+    }
+
+    function showInventory() {
+        activeAircraftId = null;
+
+        if (activeImageURL) {
+            URL.revokeObjectURL(activeImageURL);
+            activeImageURL = null;
+        }
+
+        document.getElementById("aircraft-profile")
+            .classList.remove("active");
+
+        document.getElementById("aircraft-inventory")
+            .classList.remove("hidden");
+
+        renderInventory();
+    }
+
+    /* AUTOMATIC SAVING */
+
+    let saveTimer = null;
+
+    function scheduleProfileSave() {
+        clearTimeout(saveTimer);
+
+        saveTimer = setTimeout(saveCurrentProfile, 300);
+    }
+
+    async function saveCurrentProfile() {
+        const record = getAircraft(activeAircraftId);
+
+        if (!record || !database) return;
+
+        record.name =
+            document.getElementById("aircraft-name").value.trim() ||
+            "Unnamed Aircraft";
+
+        record.designation =
+            document.getElementById("aircraft-designation").value.trim();
+
+        record.status =
+            document.getElementById("aircraft-status").value;
+
+        record.notes =
+            document.getElementById("aircraft-notes").value;
+
+        record.specs = record.specs || {};
+
+        Object.keys(record.specs).forEach(key => {
+            const input = document.getElementById("spec-" + key);
+
+            if (input) {
+                record.specs[key] = input.value;
+            }
+        });
+
+        record.updatedAt = Date.now();
+
+        updateStorageStatus("Saving changes...");
+
+        try {
+            await saveAircraft(record);
+
+            document.getElementById("profile-page-title").textContent =
+                record.name;
+
+            updateStorageStatus("All changes saved.");
+
+            renderInventory();
+
+        } catch (error) {
+            console.error("Aircraft profile save failed:", error);
+            updateStorageStatus("SAVE FAILED — CHECK BROWSER STORAGE.");
+        }
+    }
+
+    function bindProfileInputs() {
+        const inputIds = [
+            "aircraft-name",
+            "aircraft-designation",
+            "aircraft-status",
+            "aircraft-notes"
+        ];
+
+        Object.keys(newAircraftRecord().specs).forEach(key => {
+            inputIds.push("spec-" + key);
+        });
+
+        inputIds.forEach(id => {
+            const input = document.getElementById(id);
+
+            if (!input) return;
+
+            input.addEventListener("input", scheduleProfileSave);
+            input.addEventListener("change", scheduleProfileSave);
+        });
+    }
+
+    /* IMAGE UPLOAD */
+
+    async function handleImageUpload(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image file.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 15 * 1024 * 1024) {
+            alert("Image is too large. Please choose an image under 15 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        const record = getAircraft(activeAircraftId);
+
+        if (!record) return;
+
+        try {
+            record.image = file;
+            record.updatedAt = Date.now();
+
+            await saveAircraft(record);
+
+            renderProfileImage(record);
+            renderInventory();
+
+            updateStorageStatus("Image uploaded and saved.");
+
+        } catch (error) {
+            console.error("Image upload failed:", error);
+            alert("Image could not be saved. Browser storage may be full.");
+        }
+
+        event.target.value = "";
+    }
+
+    /* INITIALIZATION */
+
+    async function initializeAircraftManagement() {
+        buildAircraftInterface();
+
+        try {
+            await openAircraftDatabase();
+
+            aircraftRecords = await getAllAircraft();
+
+            renderInventory();
+
+            console.log(
+                "Northstar Aircraft Management initialized.",
+                aircraftRecords.length,
+                "aircraft registered."
+            );
+
+        } catch (error) {
+            console.error("Aircraft database initialization failed:", error);
+
+            document.getElementById("aircraft-grid").innerHTML = `
+                <div class="aircraft-empty" style="grid-column:1/-1;">
+                    AIRCRAFT DATABASE UNAVAILABLE
+                    <br>
+                    Browser storage could not be initialized.
+                    <br>
+                    Check browser storage permissions.
+                </div>
+            `;
+        }
+    }
+
+    initializeAircraftManagement();
+
+})();
+</script>
+<style>
+/* ==========================================
+   NORTHSTAR AOT — OPERATIONS
+========================================== */
+
+#operations .ops-toolbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+}
+
+#operations .ops-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:15px;
+}
+
+#operations .ops-card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:18px;
+    margin-bottom:15px;
+    min-width:0;
+}
+
+#operations .ops-card h3 {
+    font-size:14px;
+    font-weight:500;
+    margin:0 0 12px;
+}
+
+#operations .ops-muted {
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+}
+
+#operations .ops-field {
+    margin-bottom:13px;
+}
+
+#operations .ops-field label {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:1px;
+    margin-bottom:7px;
+}
+
+#operations .ops-field input,
+#operations .ops-field select,
+#operations .ops-field textarea {
+    width:100%;
+    background:#111813;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px;
+    border-radius:4px;
+    font:inherit;
+    font-size:12px;
+}
+
+#operations .ops-field textarea {
+    min-height:85px;
+    resize:vertical;
+    line-height:1.5;
+}
+
+#operations .ops-field input:focus,
+#operations .ops-field select:focus,
+#operations .ops-field textarea:focus {
+    outline:none;
+    border-color:var(--olive-light);
+}
+
+#operations .ops-button {
+    background:#29362a;
+    border:1px solid #4b5c42;
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:4px;
+    font-size:10px;
+    letter-spacing:1px;
+    cursor:pointer;
+}
+
+#operations .ops-button:hover {
+    background:#354533;
+}
+
+#operations .ops-button.secondary {
+    background:var(--panel-light);
+    border-color:var(--border);
+}
+
+#operations .ops-button.danger {
+    border-color:var(--red);
+}
+
+#operations .ops-button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+#operations .ops-aircraft-card {
+    background:var(--panel-light);
+    border:1px solid var(--border);
+    border-radius:5px;
+    padding:15px;
+    margin-bottom:12px;
+}
+
+#operations .ops-flight-card {
+    background:#111813;
+    border:1px solid var(--border);
+    border-radius:5px;
+    padding:13px;
+    margin-top:10px;
+}
+
+#operations .ops-record-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+}
+
+#operations .ops-status {
+    color:var(--green);
+    font-size:10px;
+    letter-spacing:1px;
+}
+
+#operations .ops-status.closed {
+    color:var(--muted);
+}
+
+#operations .ops-divider {
+    border:0;
+    border-top:1px solid var(--border);
+    margin:17px 0;
+}
+
+#operations .ops-empty {
+    padding:35px 20px;
+    text-align:center;
+    border:1px dashed var(--border);
+    border-radius:5px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+
+#operations .ops-timestamp {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+}
+
+#operations .ops-storage {
+    color:var(--green);
+    font-size:10px;
+    min-height:15px;
+    margin-top:10px;
+}
+
+#operations .ops-detail-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 14px;
+}
+
+#operations .ops-history-item {
+    border-bottom:1px solid var(--border);
+    padding:14px 0;
+}
+
+#operations .ops-history-item:last-child {
+    border-bottom:none;
+}
+
+#operations .ops-history-item strong {
+    font-size:12px;
+}
+
+@media(max-width:650px) {
+    #operations .ops-detail-grid {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<script>
+/* ==========================================
+   NORTHSTAR AOT — OPERATIONS SYSTEM
+   Persistent session and flight records
+========================================== */
+
+(function () {
+    "use strict";
+
+    const DB_NAME = "NorthstarAOTOperations";
+    const DB_VERSION = 1;
+    const STORE_NAME = "sessions";
+
+    let database = null;
+    let sessions = [];
+    let aircraftInventory = [];
+    let selectedSessionId = null;
+    let saveTimer = null;
+    let readOnly = false;
+
+    const section = document.getElementById("operations");
+
+    if (!section) {
+        console.error("Operations page not found.");
+        return;
+    }
+
+    /* ----------------------------------
+       DATABASE
+    ---------------------------------- */
+
+    function openOperationsDatabase() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+            request.onupgradeneeded = event => {
+                const db = event.target.result;
+
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, {
+                        keyPath: "id"
+                    });
+                }
+            };
+
+            request.onsuccess = () => {
+                database = request.result;
+
+                database.onversionchange = () => database.close();
+
+                resolve(database);
+            };
+
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function getAllSessions() {
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readonly"
+            );
+
+            const request = transaction
+                .objectStore(STORE_NAME)
+                .getAll();
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function saveSession(record) {
+        return new Promise((resolve, reject) => {
+            const transaction = database.transaction(
+                STORE_NAME,
+                "readwrite"
+            );
+
+            transaction.objectStore(STORE_NAME).put(record);
+
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    /* ----------------------------------
+       AIRCRAFT INVENTORY CONNECTION
+    ---------------------------------- */
+
+    function loadAircraftInventory() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(
+                "NorthstarAOTAircraft",
+                1
+            );
+
+            request.onsuccess = () => {
+                const aircraftDB = request.result;
+
+                if (!aircraftDB.objectStoreNames.contains("aircraft")) {
+                    aircraftDB.close();
+                    resolve([]);
+                    return;
+                }
+
+                const transaction = aircraftDB.transaction(
+                    "aircraft",
+                    "readonly"
+                );
+
+                const getRequest = transaction
+                    .objectStore("aircraft")
+                    .getAll();
+
+                getRequest.onsuccess = () => {
+                    const records = getRequest.result || [];
+
+                    aircraftDB.close();
+                    resolve(records);
+                };
+
+                getRequest.onerror = () => {
+                    aircraftDB.close();
+                    reject(getRequest.error);
+                };
+            };
+
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function refreshAircraftInventory() {
+        return loadAircraftInventory()
+            .then(records => {
+                aircraftInventory = records;
+            })
+            .catch(error => {
+                console.warn("Aircraft inventory unavailable.", error);
+                aircraftInventory = [];
+            });
+    }
+
+    /* ----------------------------------
+       UTILITIES
+    ---------------------------------- */
+
+    function makeId(prefix) {
+        return prefix + "-" +
+            Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2, 8);
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function formatDate(timestamp) {
+        if (!timestamp) return "Not recorded";
+
+        return new Date(timestamp).toLocaleString([], {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+        });
+    }
+
+    function formatDuration(start, end) {
+        if (!start || !end) return "In progress";
+
+        const minutes = Math.max(
+            0,
+            Math.floor((end - start) / 60000)
+        );
+
+        const hours = Math.floor(minutes / 60);
+        const remaining = minutes % 60;
+
+        return hours > 0
+            ? hours + " hr " + remaining + " min"
+            : remaining + " min";
+    }
+
+    function getSelectedSession() {
+        return sessions.find(
+            item => item.id === selectedSessionId
+        );
+    }
+
+    function getAircraftRecord(session, id) {
+        return session.aircraft.find(item => item.id === id);
+    }
+
+    function getFlightRecord(aircraft, id) {
+        return aircraft.flights.find(item => item.id === id);
+    }
+
+    function getActiveFlight(session) {
+        return session.aircraft.some(aircraft =>
+            aircraft.flights.some(flight => !flight.endAt)
+        );
+    }
+
+    function getInventoryName(id) {
+        const record = aircraftInventory.find(
+            aircraft => aircraft.id === id
+        );
+
+        return record ? record.name : "Unknown aircraft";
+    }
+
+    /* ----------------------------------
+       RECORD CREATION
+    ---------------------------------- */
+
+    function createAircraftEntry(aircraftId, customName) {
+        return {
+            id: makeId("session-aircraft"),
+            aircraftId: aircraftId || null,
+            aircraftName: customName ||
+                getInventoryName(aircraftId),
+            addedAt: Date.now(),
+            flights: []
+        };
+    }
+
+    function createFlightRecord() {
+        return {
+            id: makeId("flight"),
+            startAt: Date.now(),
+            endAt: null,
+
+            weather: {
+                temperature: "",
+                windSpeed: "",
+                windDirection: "",
+                cloudCover: "",
+                visibility: "",
+                precipitation: "",
+                observations: ""
+            },
+
+            battery: {
+                identifier: "",
+                type: "",
+                startingVoltage: "",
+                endingVoltage: "",
+                notes: ""
+            },
+
+            equipment: {
+                transmitter: "",
+                accessories: "",
+                other: ""
+            },
+
+            preflight: "",
+            observations: "",
+            postflight: "",
+            notes: ""
+        };
+    }
+
+    /* ----------------------------------
+       INTERFACE
+    ---------------------------------- */
+
+    function buildInterface() {
+        section.innerHTML = `
+            <div class="page-heading">
+                <h1>Operations</h1>
+                <p>Flight sessions, aircraft records, and operational history</p>
+            </div>
+
+            <div id="ops-main-view">
+
+                <div class="ops-toolbar">
+                    <div>
+                        <div class="panel-title">SESSION MANAGEMENT</div>
+                        <div class="ops-muted">
+                            Create and manage individual flying sessions.
+                        </div>
+                    </div>
+
+                    <button class="ops-button" id="ops-new-session">
+                        + NEW SESSION
+                    </button>
+                </div>
+
+                <div id="ops-active-session"></div>
+
+                <div class="ops-card">
+                    <div class="panel-title">SESSION HISTORY</div>
+                    <div id="ops-history"></div>
+                </div>
+
+            </div>
+
+            <div id="ops-session-view" style="display:none;"></div>
+
+            <div class="ops-storage" id="ops-storage-status">
+                Initializing Operations storage...
+            </div>
+        `;
+
+        document.getElementById("ops-new-session")
+            .addEventListener("click", createSession);
+
+        renderMainView();
+    }
+
+    /* ----------------------------------
+       MAIN VIEW
+    ---------------------------------- */
+
+    function renderMainView() {
+        const activeContainer = document.getElementById(
+            "ops-active-session"
+        );
+
+        const historyContainer = document.getElementById(
+            "ops-history"
+        );
+
+        if (!activeContainer || !historyContainer) return;
+
+        const active = sessions.find(
+            session => session.status === "active"
+        );
+
+        if (active) {
+            activeContainer.innerHTML = `
+                <div class="ops-card">
+                    <div class="ops-record-heading">
+                        <h3>ACTIVE SESSION</h3>
+                        <span class="ops-status">ACTIVE</span>
+                    </div>
+
+                    <div class="ops-muted">
+                        ${escapeHTML(active.location || "Location not specified")}
+                    </div>
+
+                    <div class="ops-timestamp">
+                        Started: ${formatDate(active.startAt)}
+                        <br>
+                        Aircraft records: ${active.aircraft.length}
+                    </div>
+
+                    <div class="action-row">
+                        <button class="ops-button" data-open-session="${active.id}">
+                            OPEN SESSION
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            activeContainer.innerHTML = `
+                <div class="ops-empty" style="margin-bottom:18px;">
+                    NO ACTIVE SESSION
+                    <br>
+                    Create a new session to begin a record.
+                </div>
+            `;
+        }
+
+        if (!sessions.length) {
+            historyContainer.innerHTML = `
+                <div class="ops-muted">
+                    No saved sessions yet.
+                </div>
+            `;
+            return;
+        }
+
+        const closedSessions = sessions
+            .filter(session => session.status === "closed")
+            .sort((a, b) => b.startAt - a.startAt);
+
+        if (!closedSessions.length) {
+            historyContainer.innerHTML = `
+                <div class="ops-muted">
+                    Closed sessions will appear here.
+                </div>
+            `;
+            return;
+        }
+
+        historyContainer.innerHTML = closedSessions.map(session => `
+            <div class="ops-history-item">
+                <div class="ops-record-heading">
+                    <strong>
+                        ${escapeHTML(session.location || "Unnamed session")}
+                    </strong>
+
+                    <span class="ops-status closed">CLOSED</span>
+                </div>
+
+                <div class="ops-timestamp">
+                    ${formatDate(session.startAt)}
+                    <br>
+                    Duration: ${formatDuration(session.startAt, session.endAt)}
+                    <br>
+                    Aircraft: ${session.aircraft.length}
+                </div>
+
+                <div class="action-row">
+                    <button class="ops-button secondary"
+                            data-open-session="${session.id}">
+                        VIEW SESSION
+                    </button>
+                </div>
+            </div>
+        `).join("");
+
+        section.querySelectorAll("[data-open-session]").forEach(button => {
+            button.addEventListener("click", () => {
+                openSession(button.dataset.openSession);
+            });
+        });
+    }
+
+    /* ----------------------------------
+       CREATE SESSION
+    ---------------------------------- */
+
+    async function createSession() {
+        await refreshAircraftInventory();
+
+        if (!aircraftInventory.length) {
+            alert(
+                "No registered aircraft were found.\n\n" +
+                "Please register an aircraft in Aircraft Management first."
+            );
+
+            if (typeof openPage === "function") {
+                openPage("aircraft");
+            }
+
+            return;
+        }
+
+        const overlay = document.createElement("div");
+        overlay.className = "aircraft-confirm-overlay";
+
+        const box = document.createElement("div");
+        box.className = "aircraft-confirm-box";
+
+        box.innerHTML = `
+            <h3>CREATE NEW SESSION</h3>
+
+            <div class="ops-field">
+                <label>SESSION LOCATION</label>
+                <input id="ops-create-location"
+                       placeholder="Flying site or location name">
+            </div>
+
+            <div class="ops-field">
+                <label>INITIAL AIRCRAFT</label>
+                <select id="ops-create-aircraft">
+                    ${aircraftInventory.map(aircraft => `
+                        <option value="${escapeHTML(aircraft.id)}">
+                            ${escapeHTML(aircraft.name)}
+                        </option>
+                    `).join("")}
+                </select>
+            </div>
+
+            <div class="ops-muted">
+                The session and its first aircraft record will be
+                timestamped automatically.
+            </div>
+
+            <div class="action-row">
+                <button class="ops-button secondary" id="ops-create-cancel">
+                    CANCEL
+                </button>
+
+                <button class="ops-button" id="ops-create-confirm">
+                    START SESSION
+                </button>
+            </div>
+        `;
+
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+
+        document.getElementById("ops-create-cancel")
+            .addEventListener("click", () => overlay.remove());
+
+        document.getElementById("ops-create-confirm")
+            .addEventListener("click", async () => {
+                const active = sessions.find(
+                    session => session.status === "active"
+                );
+
+                if (active) {
+                    alert("Please close the current active session first.");
+                    return;
+                }
+
+                const location = document.getElementById(
+                    "ops-create-location"
+                ).value.trim();
+
+                const aircraftId = document.getElementById(
+                    "ops-create-aircraft"
+                ).value;
+
+                const aircraft = aircraftInventory.find(
+                    item => item.id === aircraftId
+                );
+
+                if (!aircraft) {
+                    alert("Please select a registered aircraft.");
+                    return;
+                }
+
+                const now = Date.now();
+
+                const session = {
+                    id: makeId("session"),
+                    location,
+                    startAt: now,
+                    endAt: null,
+                    status: "active",
+                    notes: "",
+                    aircraft: [
+                        createAircraftEntry(
+                            aircraft.id,
+                            aircraft.name
+                        )
+                    ]
+                };
+
+                try {
+                    await saveSession(session);
+
+                    sessions.push(session);
+                    selectedSessionId = session.id;
+
+                    overlay.remove();
+                    openSession(session.id);
+
+                } catch (error) {
+                    console.error(error);
+                    alert("The session could not be saved.");
+                }
+            });
+    }
+
+    /* ----------------------------------
+       OPEN SESSION
+    ---------------------------------- */
+
+    function openSession(id) {
+        const session = sessions.find(item => item.id === id);
+
+        if (!session) return;
+
+        selectedSessionId = id;
+        readOnly = session.status === "closed";
+
+        document.getElementById("ops-main-view").style.display = "none";
+
+        const view = document.getElementById("ops-session-view");
+        view.style.display = "block";
+
+        renderSession();
+    }
+
+    function renderSession() {
+        const session = getSelectedSession();
+
+        if (!session) return;
+
+        const view = document.getElementById("ops-session-view");
+
+        const aircraftHTML = session.aircraft.map((aircraft, index) => `
+            <div class="ops-aircraft-card">
+
+                <div class="ops-record-heading">
+                    <div>
+                        <h3>
+                            AIRCRAFT ${String(index + 1).padStart(2, "0")}
+                        </h3>
+
+                        <strong>${escapeHTML(aircraft.aircraftName)}</strong>
+                    </div>
+
+                    <span class="ops-status">
+                        ${aircraft.flights.length} FLIGHT RECORDS
+                    </span>
+                </div>
+
+                <div class="ops-timestamp">
+                    Added: ${formatDate(aircraft.addedAt)}
+                </div>
+
+                ${aircraft.flights.map((flight, flightIndex) => `
+                    <div class="ops-flight-card">
+                        <div class="ops-record-heading">
+                            <strong>
+                                FLIGHT ${String(flightIndex + 1).padStart(2, "0")}
+                            </strong>
+
+                            <span class="ops-status ${flight.endAt ? "closed" : ""}">
+                                ${flight.endAt ? "ENDED" : "ACTIVE"}
+                            </span>
+                        </div>
+
+                        <div class="ops-timestamp">
+                            Started: ${formatDate(flight.startAt)}
+                            <br>
+                            Ended: ${formatDate(flight.endAt)}
+                            <br>
+                            Duration: ${formatDuration(flight.startAt, flight.endAt)}
+                        </div>
+
+                        <div class="action-row">
+                            <button class="ops-button secondary"
+                                    data-edit-flight="${aircraft.id}|${flight.id}">
+                                ${readOnly ? "VIEW FLIGHT RECORD" : "OPEN FLIGHT RECORD"}
+                            </button>
+                        </div>
+                    </div>
+                `).join("")}
+
+                ${!readOnly ? `
+                    <div class="action-row">
+                        <button class="ops-button"
+                                data-start-flight="${aircraft.id}">
+                            + START NEW FLIGHT
+                        </button>
+                    </div>
+                ` : ""}
+
+            </div>
+        `).join("");
+
+        view.innerHTML = `
+            <div class="ops-toolbar">
+                <button class="ops-button secondary" id="ops-back">
+                    ← SESSION MENU
+                </button>
+
+                ${!readOnly ? `
+                    <button class="ops-button" id="ops-add-aircraft">
+                        + ADD AIRCRAFT
+                    </button>
+                ` : ""}
+            </div>
+
+            <div class="page-heading">
+                <h1>${escapeHTML(session.location || "Flight Session")}</h1>
+                <p>
+                    ${readOnly ? "Closed session record" : "Active session record"}
+                </p>
+            </div>
+
+            <div class="ops-card">
+                <div class="ops-record-heading">
+                    <h3>SESSION INFORMATION</h3>
+                    <span class="ops-status ${readOnly ? "closed" : ""}">
+                        ${session.status.toUpperCase()}
+                    </span>
+                </div>
+
+                <div class="ops-timestamp">
+                    Started: ${formatDate(session.startAt)}
+                    <br>
+                    Ended: ${formatDate(session.endAt)}
+                    <br>
+                    Duration: ${formatDuration(session.startAt, session.endAt)}
+                </div>
+
+                <hr class="ops-divider">
+
+                <div class="ops-field">
+                    <label>SESSION LOCATION</label>
+                    <input id="ops-session-location"
+                           value="${escapeHTML(session.location)}"
+                           ${readOnly ? "disabled" : ""}>
+                </div>
+
+                <div class="ops-field">
+                    <label>GENERAL SESSION NOTES</label>
+                    <textarea id="ops-session-notes"
+                              ${readOnly ? "disabled" : ""}
+                              placeholder="General observations about this outing...">${escapeHTML(session.notes)}</textarea>
+                </div>
+
+                ${!readOnly ? `
+                    <div class="action-row">
+                        <button class="ops-button danger" id="ops-close-session">
+                            CLOSE SESSION
+                        </button>
+                    </div>
+                ` : ""}
+            </div>
+
+            <div class="ops-toolbar">
+                <div class="panel-title">SESSION AIRCRAFT RECORDS</div>
+            </div>
+
+            ${aircraftHTML || `
+                <div class="ops-empty">No aircraft records.</div>
+            `}
+
+            <div class="ops-storage" id="ops-session-save-status">
+                All changes save automatically.
+            </div>
+        `;
+
+        document.getElementById("ops-back")
+            .addEventListener("click", returnToMain);
+
+        if (!readOnly) {
+            document.getElementById("ops-add-aircraft")
+                .addEventListener("click", addAircraftToSession);
+
+            document.getElementById("ops-close-session")
+                .addEventListener("click", closeSession);
+
+            document.getElementById("ops-session-location")
+                .addEventListener("input", event => {
+                    session.location = event.target.value;
+                    scheduleSave();
+                });
+
+            document.getElementById("ops-session-notes")
+                .addEventListener("input", event => {
+                    session.notes = event.target.value;
+                    scheduleSave();
+                });
+        }
+
+        view.querySelectorAll("[data-start-flight]").forEach(button => {
+            button.addEventListener("click", () => {
+                startFlight(button.dataset.startFlight);
+            });
+        });
+
+        view.querySelectorAll("[data-edit-flight]").forEach(button => {
+            button.addEventListener("click", () => {
+                const [aircraftId, flightId] =
+                    button.dataset.editFlight.split("|");
+
+                openFlight(aircraftId, flightId);
+            });
+        });
+    }
+
+    /* ----------------------------------
+       ADD AIRCRAFT TO SESSION
+    ---------------------------------- */
+
+    async function addAircraftToSession() {
+        await refreshAircraftInventory();
+
+        const session = getSelectedSession();
+
+        if (!session || readOnly) return;
+
+        if (!aircraftInventory.length) {
+            alert("No registered aircraft are available.");
+            return;
+        }
+
+        const overlay = document.createElement("div");
+        overlay.className = "aircraft-confirm-overlay";
+
+        const box = document.createElement("div");
+        box.className = "aircraft-confirm-box";
+
+        box.innerHTML = `
+            <h3>ADD AIRCRAFT TO SESSION</h3>
+
+            <div class="ops-field">
+                <label>SELECT AIRCRAFT</label>
+
+                <select id="ops-add-aircraft-select">
+                    ${aircraftInventory.map(aircraft => `
+                        <option value="${escapeHTML(aircraft.id)}">
+                            ${escapeHTML(aircraft.name)}
+                        </option>
+                    `).join("")}
+                </select>
+            </div>
+
+            <div class="action-row">
+                <button class="ops-button secondary" id="ops-add-cancel">
+                    CANCEL
+                </button>
+
+                <button class="ops-button" id="ops-add-confirm">
+                    ADD AIRCRAFT
+                </button>
+            </div>
+        `;
+
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+
+        document.getElementById("ops-add-cancel")
+            .addEventListener("click", () => overlay.remove());
+
+        document.getElementById("ops-add-confirm")
+            .addEventListener("click", async () => {
+                const id = document.getElementById(
+                    "ops-add-aircraft-select"
+                ).value;
+
+                const record = aircraftInventory.find(
+                    item => item.id === id
+                );
+
+                if (!record) return;
+
+                session.aircraft.push(
+                    createAircraftEntry(record.id, record.name)
+                );
+
+                try {
+                    await saveSession(session);
+                    overlay.remove();
+                    renderSession();
+                } catch (error) {
+                    console.error(error);
+                    alert("Aircraft record could not be saved.");
+                }
+            });
+    }
+
+    /* ----------------------------------
+       FLIGHT RECORDS
+    ---------------------------------- */
+
+    async function startFlight(aircraftId) {
+        const session = getSelectedSession();
+
+        if (!session || readOnly) return;
+
+        const aircraft = getAircraftRecord(session, aircraftId);
+
+        if (!aircraft) return;
+
+        if (aircraft.flights.some(flight => !flight.endAt)) {
+            alert("This aircraft already has an active flight record.");
+            return;
+        }
+
+        const flight = createFlightRecord();
+
+        aircraft.flights.push(flight);
+
+        try {
+            await saveSession(session);
+            openFlight(aircraftId, flight.id);
+        } catch (error) {
+            aircraft.flights.pop();
+            console.error(error);
+            alert("Flight record could not be created.");
+        }
+    }
+
+    function openFlight(aircraftId, flightId) {
+        const session = getSelectedSession();
+
+        if (!session) return;
+
+        const aircraft = getAircraftRecord(session, aircraftId);
+        if (!aircraft) return;
+
+        const flight = getFlightRecord(aircraft, flightId);
+        if (!flight) return;
+
+        const locked = readOnly || Boolean(flight.endAt);
+
+        const view = document.getElementById("ops-session-view");
+
+        const field = (label, path, value, type = "text") => `
+            <div class="ops-field">
+                <label>${label}</label>
+                <input type="${type}"
+                       data-flight-field="${path}"
+                       value="${escapeHTML(value)}"
+                       ${locked ? "disabled" : ""}>
+            </div>
+        `;
+
+        const textarea = (label, path, value) => `
+            <div class="ops-field">
+                <label>${label}</label>
+                <textarea data-flight-field="${path}"
+                          ${locked ? "disabled" : ""}>${escapeHTML(value)}</textarea>
+            </div>
+        `;
+
+        view.innerHTML = `
+            <div class="ops-toolbar">
+                <button class="ops-button secondary" id="ops-flight-back">
+                    ← BACK TO SESSION
+                </button>
+
+                <span class="ops-status ${flight.endAt ? "closed" : ""}">
+                    ${flight.endAt ? "FLIGHT ENDED" : "FLIGHT ACTIVE"}
+                </span>
+            </div>
+
+            <div class="page-heading">
+                <h1>${escapeHTML(aircraft.aircraftName)}</h1>
+                <p>Individual flight record</p>
+            </div>
+
+            <div class="ops-card">
+                <h3>FLIGHT TIMING</h3>
+
+                <div class="ops-timestamp">
+                    Started: ${formatDate(flight.startAt)}
+                    <br>
+                    Ended: ${formatDate(flight.endAt)}
+                    <br>
+                    Duration: ${formatDuration(flight.startAt, flight.endAt)}
+                </div>
+
+                ${!locked ? `
+                    <div class="action-row">
+                        <button class="ops-button danger" id="ops-end-flight">
+                            END FLIGHT
+                        </button>
+                    </div>
+                ` : ""}
+            </div>
+
+            <div class="ops-card">
+                <h3>WEATHER CONDITIONS</h3>
+
+                <div class="ops-detail-grid">
+                    ${field("TEMPERATURE", "weather.temperature", flight.weather.temperature)}
+                    ${field("WIND SPEED", "weather.windSpeed", flight.weather.windSpeed)}
+                    ${field("WIND DIRECTION", "weather.windDirection", flight.weather.windDirection)}
+                    ${field("CLOUD COVER", "weather.cloudCover", flight.weather.cloudCover)}
+                    ${field("VISIBILITY", "weather.visibility", flight.weather.visibility)}
+                    ${field("PRECIPITATION", "weather.precipitation", flight.weather.precipitation)}
+                </div>
+
+                ${textarea("WEATHER OBSERVATIONS", "weather.observations", flight.weather.observations)}
+            </div>
+
+            <div class="ops-card">
+                <h3>BATTERY INFORMATION</h3>
+
+                <div class="ops-detail-grid">
+                    ${field("BATTERY IDENTIFIER", "battery.identifier", flight.battery.identifier)}
+                    ${field("BATTERY TYPE", "battery.type", flight.battery.type)}
+                    ${field("STARTING VOLTAGE", "battery.startingVoltage", flight.battery.startingVoltage)}
+                    ${field("ENDING VOLTAGE", "battery.endingVoltage", flight.battery.endingVoltage)}
+                </div>
+
+                ${textarea("BATTERY NOTES", "battery.notes", flight.battery.notes)}
+            </div>
+
+            <div class="ops-card">
+                <h3>EQUIPMENT</h3>
+
+                ${field("TRANSMITTER", "equipment.transmitter", flight.equipment.transmitter)}
+                ${field("ACCESSORIES", "equipment.accessories", flight.equipment.accessories)}
+                ${textarea("OTHER EQUIPMENT", "equipment.other", flight.equipment.other)}
+            </div>
+
+            <div class="ops-card">
+                <h3>PRE-FLIGHT CONDITION NOTES</h3>
+                ${textarea("INSPECTION AND READINESS OBSERVATIONS", "preflight", flight.preflight)}
+            </div>
+
+            <div class="ops-card">
+                <h3>FLIGHT OBSERVATIONS</h3>
+                ${textarea("GENERAL OBSERVATIONS", "observations", flight.observations)}
+            </div>
+
+            <div class="ops-card">
+                <h3>POST-FLIGHT CONDITION</h3>
+                ${textarea("INSPECTION AND FINDINGS", "postflight", flight.postflight)}
+            </div>
+
+            <div class="ops-card">
+                <h3>ADDITIONAL NOTES</h3>
+                ${textarea("NOTES", "notes", flight.notes)}
+            </div>
+
+            <div class="ops-storage" id="ops-flight-save-status">
+                ${locked ? "Saved flight record." : "Changes save automatically."}
+            </div>
+        `;
+
+        document.getElementById("ops-flight-back")
+            .addEventListener("click", renderSession);
+
+        if (!locked) {
+            view.querySelectorAll("[data-flight-field]").forEach(input => {
+                input.addEventListener("input", () => {
+                    const path = input.dataset.flightField.split(".");
+                    let target = flight;
+
+                    for (let i = 0; i < path.length - 1; i++) {
+                        target = target[path[i]];
+                    }
+
+                    target[path[path.length - 1]] = input.value;
+
+                    scheduleSave();
+                });
+            });
+
+            document.getElementById("ops-end-flight")
+                .addEventListener("click", () => endFlight(aircraftId, flightId));
+        }
+    }
+
+    /* ----------------------------------
+       END FLIGHT
+    ---------------------------------- */
+
+    async function endFlight(aircraftId, flightId) {
+        const session = getSelectedSession();
+        if (!session || readOnly) return;
+
+        const aircraft = getAircraftRecord(session, aircraftId);
+        if (!aircraft) return;
+
+        const flight = getFlightRecord(aircraft, flightId);
+        if (!flight || flight.endAt) return;
+
+        if (!confirm("Record the end time for this flight?")) return;
+
+        flight.endAt = Date.now();
+
+        try {
+            await saveSession(session);
+            openFlight(aircraftId, flightId);
+        } catch (error) {
+            flight.endAt = null;
+            console.error(error);
+            alert("The flight end time could not be saved.");
+        }
+    }
+
+    /* ----------------------------------
+       SAVE CHANGES
+    ---------------------------------- */
+
+    function scheduleSave() {
+        const status = document.getElementById(
+            "ops-flight-save-status"
+        ) || document.getElementById("ops-session-save-status");
+
+        if (status) status.textContent = "Saving changes...";
+
+        clearTimeout(saveTimer);
+
+        saveTimer = setTimeout(async () => {
+            const session = getSelectedSession();
+
+            if (!session || readOnly) return;
+
+            try {
+                await saveSession(session);
+
+                const currentStatus = document.getElementById(
+                    "ops-flight-save-status"
+                ) || document.getElementById("ops-session-save-status");
+
+                if (currentStatus) {
+                    currentStatus.textContent = "All changes saved.";
+                }
+            } catch (error) {
+                console.error("Operations save failed:", error);
+
+                const currentStatus = document.getElementById(
+                    "ops-flight-save-status"
+                ) || document.getElementById("ops-session-save-status");
+
+                if (currentStatus) {
+                    currentStatus.textContent = "SAVE FAILED — CHECK STORAGE.";
+                }
+            }
+        }, 400);
+    }
+
+    /* ----------------------------------
+       CLOSE SESSION
+    ---------------------------------- */
+
+    async function closeSession() {
+        const session = getSelectedSession();
+
+        if (!session || readOnly) return;
+
+        if (getActiveFlight(session)) {
+            alert(
+                "This session still has an active flight record.\n\n" +
+                "End all active flights before closing the session."
+            );
+            return;
+        }
+
+        if (!confirm(
+            "Close this session?\n\n" +
+            "The session will be permanently saved in history."
+        )) return;
+
+        session.endAt = Date.now();
+        session.status = "closed";
+
+        try {
+            await saveSession(session);
+
+            readOnly = true;
+            renderSession();
+
+        } catch (error) {
+            session.endAt = null;
+            session.status = "active";
+
+            console.error(error);
+            alert("The session could not be closed.");
+        }
+    }
+
+    /* ----------------------------------
+       RETURN TO MAIN MENU
+    ---------------------------------- */
+
+    async function returnToMain() {
+        clearTimeout(saveTimer);
+
+        const session = getSelectedSession();
+
+        if (session && !readOnly) {
+            try {
+                await saveSession(session);
+            } catch (error) {
+                console.error("Final session save failed:", error);
+            }
+        }
+
+        selectedSessionId = null;
+
+        document.getElementById("ops-session-view").style.display = "none";
+        document.getElementById("ops-main-view").style.display = "block";
+
+        renderMainView();
+    }
+
+    /* ----------------------------------
+       INITIALIZATION
+    ---------------------------------- */
+
+    async function initializeOperations() {
+        try {
+            await openOperationsDatabase();
+
+            sessions = await getAllSessions();
+
+            sessions.sort((a, b) => b.startAt - a.startAt);
+
+            await refreshAircraftInventory();
+
+            buildInterface();
+
+            document.getElementById("ops-storage-status").textContent =
+                "Operations database online. Records save automatically.";
+
+            console.log(
+                "Northstar Operations initialized.",
+                sessions.length,
+                "sessions loaded."
+            );
+
+        } catch (error) {
+            console.error("Operations initialization failed:", error);
+
+            section.innerHTML = `
+                <div class="page-heading">
+                    <h1>Operations</h1>
+                    <p>Flight session management</p>
+                </div>
+
+                <div class="ops-empty">
+                    OPERATIONS DATABASE UNAVAILABLE
+                    <br>
+                    Browser storage could not be initialized.
+                    <br>
+                    Check browser storage permissions.
+                </div>
+            `;
+        }
+    }
+
+    initializeOperations();
+
+})();
+</script>
+<style>
+/* ==========================================
+   NORTHSTAR AOT — DATABASE SYSTEM
+========================================== */
+
+#database .db-section {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:20px;
+    margin-bottom:18px;
+}
+
+#database .db-section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+}
+
+#database .db-section-title {
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--amber);
+}
+
+#database .db-count {
+    font-size:10px;
+    color:var(--muted);
+}
+
+#database .db-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    gap:13px;
+}
+
+#database .db-aircraft-card,
+#database .db-record-card {
+    background:var(--panel-light);
+    border:1px solid var(--border);
+    border-radius:5px;
+    overflow:hidden;
+    min-width:0;
+}
+
+#database .db-aircraft-card img {
+    width:100%;
+    height:135px;
+    object-fit:cover;
+    display:block;
+    background:#111813;
+}
+
+#database .db-aircraft-placeholder {
+    height:135px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    font-size:10px;
+    background:#111813;
+}
+
+#database .db-card-name {
+    font-size:12px;
+    font-weight:bold;
+    padding:12px;
+    overflow-wrap:anywhere;
+}
+
+#database .db-card-description {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.6;
+    padding:0 12px 12px;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+#database .db-card-footer {
+    border-top:1px solid var(--border);
+    padding:10px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+
+#database .db-button {
+    background:#29362a;
+    border:1px solid #4b5c42;
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:4px;
+    font-size:10px;
+    letter-spacing:.5px;
+}
+
+#database .db-button:hover {
+    background:#354533;
+}
+
+#database .db-delete {
+    background:transparent;
+    border:1px solid var(--border);
+    color:#d58a80;
+    padding:7px 10px;
+    border-radius:4px;
+    font-size:9px;
+}
+
+#database .db-delete:hover {
+    border-color:var(--red);
+    background:#382321;
+}
+
+#database .db-form {
+    background:#111813;
+    border:1px solid var(--border);
+    border-radius:5px;
+    padding:15px;
+    margin-bottom:16px;
+}
+
+#database .db-field {
+    margin-bottom:12px;
+}
+
+#database .db-field label {
+    display:block;
+    color:var(--muted);
+    font-size:9px;
+    letter-spacing:1px;
+    margin-bottom:7px;
+}
+
+#database .db-field input,
+#database .db-field textarea,
+#database .db-field select {
+    width:100%;
+    background:#19211b;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px;
+    border-radius:4px;
+    font:inherit;
+    font-size:11px;
+}
+
+#database .db-field textarea {
+    min-height:85px;
+    resize:vertical;
+}
+
+#database .db-coordinate-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+#database .db-empty {
+    border:1px dashed var(--border);
+    border-radius:5px;
+    padding:25px 15px;
+    text-align:center;
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.8;
+    grid-column:1/-1;
+}
+
+#database .db-status {
+    font-size:10px;
+    color:var(--green);
+    min-height:15px;
+    margin-top:10px;
+}
+
+#database .db-location-marker {
+    width:16px;
+    height:16px;
+    background:#e58a32;
+    border:2px solid #fff0d5;
+    box-shadow:0 0 9px #e58a32;
+}
+
+#database .db-map-popup {
+    color:#19211b;
+    font-family:Arial,sans-serif;
+    min-width:130px;
+}
+
+#database .db-map-popup strong {
+    display:block;
+    margin-bottom:5px;
+}
+
+#database .db-open-button {
+    color:#b8792e;
+    border:0;
+    background:transparent;
+    padding:0;
+    font-size:10px;
+    cursor:pointer;
+}
+
+@media(max-width:650px) {
+    #database .db-coordinate-grid {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<script>
+/* ==========================================
+   NORTHSTAR AOT — DATABASE
+   Aircraft Registry
+   Flight Locations
+   Reference Library
+========================================== */
+
+(function () {
+    "use strict";
+
+    const DB_NAME = "NorthstarAOTDatabase";
+    const DB_VERSION = 1;
+
+    const LOCATION_STORE = "locations";
+    const REFERENCE_STORE = "references";
+
+    const section = document.getElementById("database");
+
+    if (!section) {
+        console.error("Database page unavailable.");
+        return;
+    }
+
+    let database = null;
+    let locations = [];
+    let references = [];
+    let locationMarkers = [];
+
+    /* ----------------------------------
+       DATABASE STORAGE
+    ---------------------------------- */
+
+    function openDatabase() {
+        return new Promise((resolve,reject) => {
+            const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+            request.onupgradeneeded = event => {
+                const db = event.target.result;
+
+                if (!db.objectStoreNames.contains(LOCATION_STORE)) {
+                    db.createObjectStore(LOCATION_STORE,{
+                        keyPath:"id"
+                    });
+                }
+
+                if (!db.objectStoreNames.contains(REFERENCE_STORE)) {
+                    db.createObjectStore(REFERENCE_STORE,{
+                        keyPath:"id"
+                    });
+                }
+            };
+
+            request.onsuccess = () => {
+                database = request.result;
+
+                database.onversionchange = () => database.close();
+
+                resolve(database);
+            };
+
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function getRecords(store) {
+        return new Promise((resolve,reject) => {
+            const transaction = database.transaction(store,"readonly");
+            const request = transaction.objectStore(store).getAll();
+
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function saveRecord(store,record) {
+        return new Promise((resolve,reject) => {
+            const transaction = database.transaction(store,"readwrite");
+
+            transaction.objectStore(store).put(record);
+
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    function deleteRecord(store,id) {
+        return new Promise((resolve,reject) => {
+            const transaction = database.transaction(store,"readwrite");
+
+            transaction.objectStore(store).delete(id);
+
+            transaction.oncomplete = () => resolve();
+            transaction.onerror = () => reject(transaction.error);
+            transaction.onabort = () => reject(transaction.error);
+        });
+    }
+
+    function createId(prefix) {
+        return prefix + "-" +
+            Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2,9);
+    }
+
+    /* ----------------------------------
+       INTERFACE
+    ---------------------------------- */
+
+    function buildInterface() {
+        section.innerHTML = `
+            <div class="page-heading">
+                <h1>Database</h1>
+                <p>
+                    Registered aircraft, saved flight locations,
+                    and operational reference material
+                </p>
+            </div>
+
+            <!-- AIRCRAFT REGISTRY -->
+
+            <div class="db-section">
+
+                <div class="db-section-heading">
+                    <div class="db-section-title">
+                        AIRCRAFT REGISTRY
+                    </div>
+
+                    <div class="db-count" id="db-aircraft-count">
+                        0 REGISTERED
+                    </div>
+                </div>
+
+                <div class="db-grid" id="db-aircraft-grid"></div>
+
+                <div class="db-status" id="db-aircraft-status"></div>
+
+            </div>
+
+            <!-- FLIGHT LOCATIONS -->
+
+            <div class="db-section">
+
+                <div class="db-section-heading">
+                    <div class="db-section-title">
+                        SAVED FLIGHT LOCATIONS
+                    </div>
+
+                    <div class="db-count" id="db-location-count">
+                        0 LOCATIONS
+                    </div>
+                </div>
+
+                <div class="db-form">
+
+                    <div class="db-field">
+                        <label for="db-location-name">
+                            LOCATION NAME
+                        </label>
+
+                        <input
+                            id="db-location-name"
+                            type="text"
+                            maxlength="100"
+                            placeholder="Enter location name"
+                        >
+                    </div>
+
+                    <div class="db-coordinate-grid">
+
+                        <div class="db-field">
+                            <label for="db-location-lat">
+                                LATITUDE
+                            </label>
+
+                            <input
+                                id="db-location-lat"
+                                type="number"
+                                step="any"
+                                placeholder="43.4917"
+                            >
+                        </div>
+
+                        <div class="db-field">
+                            <label for="db-location-lng">
+                                LONGITUDE
+                            </label>
+
+                            <input
+                                id="db-location-lng"
+                                type="number"
+                                step="any"
+                                placeholder="-112.0339"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="db-field">
+                        <label for="db-location-description">
+                            LOCATION DESCRIPTION / NOTES
+                        </label>
+
+                        <textarea
+                            id="db-location-description"
+                            placeholder="Enter general location information..."
+                        ></textarea>
+                    </div>
+
+                    <button class="db-button" id="db-add-location">
+                        + SAVE LOCATION
+                    </button>
+
+                    <div class="db-status" id="db-location-status"></div>
+
+                </div>
+
+                <div class="db-grid" id="db-location-grid"></div>
+
+            </div>
+
+            <!-- REFERENCE LIBRARY -->
+
+            <div class="db-section">
+
+                <div class="db-section-heading">
+                    <div class="db-section-title">
+                        REFERENCE LIBRARY
+                    </div>
+
+                    <div class="db-count" id="db-reference-count">
+                        0 REFERENCES
+                    </div>
+                </div>
+
+                <div class="db-form">
+
+                    <div class="db-field">
+                        <label for="db-reference-title">
+                            REFERENCE TITLE
+                        </label>
+
+                        <input
+                            id="db-reference-title"
+                            type="text"
+                            maxlength="120"
+                            placeholder="Enter reference title"
+                        >
+                    </div>
+
+                    <div class="db-field">
+                        <label for="db-reference-category">
+                            CATEGORY
+                        </label>
+
+                        <select id="db-reference-category">
+                            <option value="Manuals">Manuals</option>
+                            <option value="Checklists">Checklists</option>
+                            <option value="Flight Information">Flight Information</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+
+                    <div class="db-field">
+                        <label for="db-reference-description">
+                            DESCRIPTION / NOTES
+                        </label>
+
+                        <textarea
+                            id="db-reference-description"
+                            placeholder="Optional description or written reference..."
+                        ></textarea>
+                    </div>
+
+                    <div class="db-field">
+                        <label for="db-reference-file">
+                            ATTACH FILE (OPTIONAL)
+                        </label>
+
+                        <input
+                            id="db-reference-file"
+                            type="file"
+                            accept=".pdf,.txt,.md,.doc,.docx,.jpg,.jpeg,.png,.webp"
+                        >
+
+                        <div class="muted" style="font-size:9px;margin-top:7px;">
+                            Supported: PDF, text, Word documents, and images.
+                            Maximum file size: 30 MB.
+                        </div>
+                    </div>
+
+                    <button class="db-button" id="db-add-reference">
+                        + SAVE REFERENCE
+                    </button>
+
+                    <div class="db-status" id="db-reference-status"></div>
+
+                </div>
+
+                <div class="db-grid" id="db-reference-grid"></div>
+
+            </div>
+
+            <div class="db-status" id="db-system-status"></div>
+        `;
+
+        document.getElementById("db-add-location")
+            .addEventListener("click",addLocation);
+
+        document.getElementById("db-add-reference")
+            .addEventListener("click",addReference);
+    }
+
+    /* ----------------------------------
+       AIRCRAFT REGISTRY
+       Reads Aircraft Management database
+    ---------------------------------- */
+
+    function loadAircraft() {
+        return new Promise((resolve,reject) => {
+            const request = indexedDB.open(
+                "NorthstarAOTAircraft",
+                1
+            );
+
+            request.onsuccess = () => {
+                const aircraftDB = request.result;
+
+                if (!aircraftDB.objectStoreNames.contains("aircraft")) {
+                    aircraftDB.close();
+                    resolve([]);
+                    return;
+                }
+
+                const transaction = aircraftDB.transaction(
+                    "aircraft",
+                    "readonly"
+                );
+
+                const getRequest = transaction
+                    .objectStore("aircraft")
+                    .getAll();
+
+                getRequest.onsuccess = () => {
+                    const records = getRequest.result || [];
+
+                    aircraftDB.close();
+                    resolve(records);
+                };
+
+                getRequest.onerror = () => {
+                    aircraftDB.close();
+                    reject(getRequest.error);
+                };
+            };
+
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    function renderAircraft() {
+        const grid = document.getElementById("db-aircraft-grid");
+
+        grid.innerHTML = "";
+
+        document.getElementById("db-aircraft-count").textContent =
+            aircraftCache.length + " REGISTERED";
+
+        if (!aircraftCache.length) {
+            grid.innerHTML = `
+                <div class="db-empty">
+                    NO AIRCRAFT REGISTERED
+                    <br>
+                    Register aircraft through Aircraft Management.
+                </div>
+            `;
+
+            return;
+        }
+
+        aircraftCache.forEach(record => {
+            const card = document.createElement("div");
+            card.className = "db-aircraft-card";
+
+            if (record.image) {
+                const image = document.createElement("img");
+
+                image.src = URL.createObjectURL(record.image);
+                image.alt = record.name || "Registered aircraft";
+
+                card.appendChild(image);
+            } else {
+                const placeholder = document.createElement("div");
+
+                placeholder.className = "db-aircraft-placeholder";
+                placeholder.textContent = "NO AIRCRAFT IMAGE";
+
+                card.appendChild(placeholder);
+            }
+
+            const name = document.createElement("div");
+            name.className = "db-card-name";
+            name.textContent = record.name || "Unnamed Aircraft";
+
+            card.appendChild(name);
+
+            const footer = document.createElement("div");
+            footer.className = "db-card-footer";
+
+            const open = document.createElement("button");
+            open.className = "db-open-button";
+            open.textContent = "AIRCRAFT MANAGEMENT →";
+
+            open.addEventListener("click",() => {
+                openPage("aircraft");
+            });
+
+            const remove = document.createElement("button");
+            remove.className = "db-delete";
+            remove.textContent = "DELETE";
+
+            remove.addEventListener("click",() => {
+                deleteAircraft(record.id);
+            });
+
+            footer.appendChild(open);
+            footer.appendChild(remove);
+
+            card.appendChild(footer);
+            grid.appendChild(card);
+        });
+    }
+
+    let aircraftCache = [];
+
+    async function deleteAircraft(id) {
+        const record = aircraftCache.find(item => item.id === id);
+
+        if (!record) return;
+
+        if (!confirm(
+            "Permanently delete " +
+            (record.name || "this aircraft") +
+            " from Aircraft Management and the Database?"
+        )) return;
+
+        try {
+            const request = indexedDB.open(
+                "NorthstarAOTAircraft",
+                1
+            );
+
+            await new Promise((resolve,reject) => {
+                request.onsuccess = () => {
+                    const aircraftDB = request.result;
+
+                    if (!aircraftDB.objectStoreNames.contains("aircraft")) {
+                        aircraftDB.close();
+                        reject(new Error("Aircraft store unavailable."));
+                        return;
+                    }
+
+                    const transaction = aircraftDB.transaction(
+                        "aircraft",
+                        "readwrite"
+                    );
+
+                    transaction.objectStore("aircraft").delete(id);
+
+                    transaction.oncomplete = () => {
+                        aircraftDB.close();
+                        resolve();
+                    };
+
+                    transaction.onerror = () => {
+                        aircraftDB.close();
+                        reject(transaction.error);
+                    };
+                };
+
+                request.onerror = () => reject(request.error);
+            });
+
+            /*
+             * Reload ensures Aircraft Management and Operations
+             * refresh their own cached aircraft lists.
+             */
+
+            alert("Aircraft deleted. AOT will refresh its aircraft records.");
+            location.reload();
+
+        } catch (error) {
+            console.error(error);
+            alert("Aircraft could not be deleted.");
+        }
+    }
+
+    /* ----------------------------------
+       FLIGHT LOCATIONS
+    ---------------------------------- */
+
+    async function addLocation() {
+        const name = document
+            .getElementById("db-location-name")
+            .value.trim();
+
+        const latitude = Number(
+            document.getElementById("db-location-lat").value
+        );
+
+        const longitude = Number(
+            document.getElementById("db-location-lng").value
+        );
+
+        const description = document
+            .getElementById("db-location-description")
+            .value.trim();
+
+        const status = document.getElementById("db-location-status");
+
+        if (!name) {
+            status.textContent = "Enter a location name.";
+            return;
+        }
+
+        if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            status.textContent = "Enter valid latitude and longitude.";
+            return;
+        }
+
+        const record = {
+            id:createId("location"),
+            name,
+            latitude,
+            longitude,
+            description,
+            createdAt:Date.now()
+        };
+
+        try {
+            await saveRecord(LOCATION_STORE,record);
+
+            locations.push(record);
+
+            document.getElementById("db-location-name").value = "";
+            document.getElementById("db-location-lat").value = "";
+            document.getElementById("db-location-lng").value = "";
+            document.getElementById("db-location-description").value = "";
+
+            renderLocations();
+            updateMapMarkers();
+
+            status.textContent = "Location saved successfully.";
+
+        } catch (error) {
+            console.error(error);
+            status.textContent = "SAVE FAILED — CHECK BROWSER STORAGE.";
+        }
+    }
+
+    function renderLocations() {
+        const grid = document.getElementById("db-location-grid");
+
+        grid.innerHTML = "";
+
+        document.getElementById("db-location-count").textContent =
+            locations.length + " LOCATIONS";
+
+        if (!locations.length) {
+            grid.innerHTML = `
+                <div class="db-empty">
+                    NO SAVED LOCATIONS
+                    <br>
+                    Add a location above to register it.
+                </div>
+            `;
+
+            return;
+        }
+
+        locations.forEach(record => {
+            const card = document.createElement("div");
+            card.className = "db-record-card";
+
+            const name = document.createElement("div");
+            name.className = "db-card-name";
+            name.textContent = record.name;
+
+            const description = document.createElement("div");
+            description.className = "db-card-description";
+
+            description.textContent =
+                (record.description || "No description provided.") +
+                "\n\nLAT: " + record.latitude +
+                "\nLNG: " + record.longitude;
+
+            const footer = document.createElement("div");
+            footer.className = "db-card-footer";
+
+            const view = document.createElement("button");
+            view.className = "db-open-button";
+            view.textContent = "VIEW ON MAP";
+
+            view.addEventListener("click",() => {
+                openPage("telemetry");
+
+                setTimeout(() => {
+                    if (typeof aircraftMap !== "undefined" && aircraftMap) {
+                        aircraftMap.setView(
+                            [record.latitude,record.longitude],
+                            14
+                        );
+                    }
+                },250);
+            });
+
+            const remove = document.createElement("button");
+            remove.className = "db-delete";
+            remove.textContent = "DELETE";
+
+            remove.addEventListener("click",() => {
+                deleteLocation(record.id);
+            });
+
+            footer.appendChild(view);
+            footer.appendChild(remove);
+
+            card.appendChild(name);
+            card.appendChild(description);
+            card.appendChild(footer);
+
+            grid.appendChild(card);
+        });
+    }
+
+    async function deleteLocation(id) {
+        const record = locations.find(item => item.id === id);
+
+        if (!record) return;
+
+        if (!confirm(
+            'Delete saved location "' + record.name + '"?'
+        )) return;
+
+        try {
+            await deleteRecord(LOCATION_STORE,id);
+
+            locations = locations.filter(item => item.id !== id);
+
+            renderLocations();
+            updateMapMarkers();
+
+            document.getElementById("db-location-status").textContent =
+                "Location deleted.";
+
+        } catch (error) {
+            console.error(error);
+            alert("Location could not be deleted.");
+        }
+    }
+
+    /* ----------------------------------
+       TELEMETRY MAP MARKERS
+    ---------------------------------- */
+
+    function updateMapMarkers() {
+        if (typeof aircraftMap === "undefined" || !aircraftMap) {
+            return;
+        }
+
+        locationMarkers.forEach(marker => {
+            aircraftMap.removeLayer(marker);
+        });
+
+        locationMarkers = [];
+
+        const icon = L.divIcon({
+            className:"",
+            html:'<div class="db-location-marker"></div>',
+            iconSize:[16,16],
+            iconAnchor:[8,8]
+        });
+
+        locations.forEach(record => {
+            const marker = L.marker(
+                [record.latitude,record.longitude],
+                {icon}
+            );
+
+            const popup = document.createElement("div");
+            popup.className = "db-map-popup";
+
+            const title = document.createElement("strong");
+            title.textContent = record.name;
+
+            const description = document.createElement("div");
+            description.textContent =
+                record.description || "Saved flight location.";
+
+            popup.appendChild(title);
+            popup.appendChild(description);
+
+            marker.bindPopup(popup);
+            marker.addTo(aircraftMap);
+
+            locationMarkers.push(marker);
+        });
+    }
+
+    /* ----------------------------------
+       REFERENCE LIBRARY
+    ---------------------------------- */
+
+    async function addReference() {
+        const title = document
+            .getElementById("db-reference-title")
+            .value.trim();
+
+        const category = document
+            .getElementById("db-reference-category")
+            .value;
+
+        const description = document
+            .getElementById("db-reference-description")
+            .value.trim();
+
+        const fileInput = document.getElementById("db-reference-file");
+        const file = fileInput.files[0] || null;
+
+        const status = document.getElementById("db-reference-status");
+
+        if (!title) {
+            status.textContent = "Enter a reference title.";
+            return;
+        }
+
+        if (!description && !file) {
+            status.textContent =
+                "Add written information or attach a file.";
+            return;
+        }
+
+        if (file && file.size > 30 * 1024 * 1024) {
+            status.textContent =
+                "File exceeds the 30 MB upload limit.";
+            return;
+        }
+
+        const record = {
+            id:createId("reference"),
+            title,
+            category,
+            description,
+            file:file || null,
+            fileName:file ? file.name : "",
+            fileType:file ? file.type : "",
+            fileSize:file ? file.size : 0,
+            createdAt:Date.now()
+        };
+
+        try {
+            await saveRecord(REFERENCE_STORE,record);
+
+            references.push(record);
+
+            document.getElementById("db-reference-title").value = "";
+            document.getElementById("db-reference-description").value = "";
+            fileInput.value = "";
+
+            renderReferences();
+
+            status.textContent = "Reference saved successfully.";
+
+        } catch (error) {
+            console.error(error);
+
+            status.textContent =
+                "SAVE FAILED — BROWSER STORAGE MAY BE FULL.";
+        }
+    }
+
+    function renderReferences() {
+        const grid = document.getElementById("db-reference-grid");
+
+        grid.innerHTML = "";
+
+        document.getElementById("db-reference-count").textContent =
+            references.length + " REFERENCES";
+
+        if (!references.length) {
+            grid.innerHTML = `
+                <div class="db-empty">
+                    NO REFERENCES SAVED
+                    <br>
+                    Upload a document or create a written reference above.
+                </div>
+            `;
+
+            return;
+        }
+
+        references.forEach(record => {
+            const card = document.createElement("div");
+            card.className = "db-record-card";
+
+            const name = document.createElement("div");
+            name.className = "db-card-name";
+            name.textContent = record.title;
+
+            const description = document.createElement("div");
+            description.className = "db-card-description";
+
+            description.textContent =
+                record.category +
+                "\n\n" +
+                (record.description || "Attached document.") +
+                (record.fileName ? "\n\nFILE: " + record.fileName : "");
+
+            card.appendChild(name);
+            card.appendChild(description);
+
+            const footer = document.createElement("div");
+            footer.className = "db-card-footer";
+
+            if (record.file) {
+                const open = document.createElement("button");
+                open.className = "db-open-button";
+                open.textContent = "OPEN FILE";
+
+                open.addEventListener("click",() => {
+                    const url = URL.createObjectURL(record.file);
+
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = record.fileName || record.title;
+
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+
+                    setTimeout(() => URL.revokeObjectURL(url),60000);
+                });
+
+                footer.appendChild(open);
+            } else {
+                const label = document.createElement("span");
+                label.className = "db-count";
+                label.textContent = "WRITTEN REFERENCE";
+
+                footer.appendChild(label);
+            }
+
+            const remove = document.createElement("button");
+            remove.className = "db-delete";
+            remove.textContent = "DELETE";
+
+            remove.addEventListener("click",() => {
+                deleteReference(record.id);
+            });
+
+            footer.appendChild(remove);
+
+            card.appendChild(footer);
+            grid.appendChild(card);
+        });
+    }
+
+    async function deleteReference(id) {
+        const record = references.find(item => item.id === id);
+
+        if (!record) return;
+
+        if (!confirm(
+            'Delete reference "' + record.title + '"?'
+        )) return;
+
+        try {
+            await deleteRecord(REFERENCE_STORE,id);
+
+            references = references.filter(item => item.id !== id);
+
+            renderReferences();
+
+            document.getElementById("db-reference-status").textContent =
+                "Reference deleted.";
+
+        } catch (error) {
+            console.error(error);
+            alert("Reference could not be deleted.");
+        }
+    }
+
+    /* ----------------------------------
+       INITIALIZATION
+    ---------------------------------- */
+
+    async function initializeDatabase() {
+        try {
+            buildInterface();
+
+            await openDatabase();
+
+            locations = await getRecords(LOCATION_STORE);
+            references = await getRecords(REFERENCE_STORE);
+
+            aircraftCache = await loadAircraft();
+
+            renderAircraft();
+            renderLocations();
+            renderReferences();
+
+            updateMapMarkers();
+
+            console.log(
+                "Northstar Database initialized.",
+                aircraftCache.length,
+                "aircraft,",
+                locations.length,
+                "locations,",
+                references.length,
+                "references."
+            );
+
+        } catch (error) {
+            console.error("Database initialization failed:",error);
+
+            section.innerHTML = `
+                <div class="page-heading">
+                    <h1>Database</h1>
+                    <p>Northstar information storage</p>
+                </div>
+
+                <div class="db-empty">
+                    DATABASE INITIALIZATION FAILED
+                    <br>
+                    Browser storage could not be initialized.
+                    <br>
+                    Check browser storage permissions.
+                </div>
+            `;
+        }
+    }
+
+    initializeDatabase();
+
+})();
+</script>
+</body>
+</html>
